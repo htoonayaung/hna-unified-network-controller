@@ -1,4 +1,4 @@
-"""HNA-007A2 continuous read-only lab discovery polling.
+"""HNA-007C2 secure continuous read-only lab discovery polling.
 
 Stdlib only. Read-only show-command allowlist, bounded concurrency/timeouts,
 no overlapping cycles, per-device exponential backoff, per-device/per-section
@@ -8,7 +8,7 @@ SSH availability from parser / unsupported-command errors, cycle metrics.
 Disabled by default: runner requires explicit enable flag + credentials via
 environment (never stored in repo). No router configuration commands.
 """
-import json, os, re, resource, select, sqlite3, subprocess, threading, time
+import hashlib, json, os, re, resource, select, shutil, sqlite3, subprocess, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
@@ -21,11 +21,18 @@ COMMANDS = {
     "tunnels": "show mpls traffic-eng tunnels brief",
 }
 SECTIONS = tuple(COMMANDS)
-DENY = ("configure", "reload", "write", "copy ", "clear ", "debug", "terminal", ";", "|")
+# Exact allowlist only: no prefixes, pipes, extra args, or chained commands.
+ALLOWED_COMMANDS = frozenset(COMMANDS.values())
+# Management IP allowlist: PNETLab R1-R10 only. Nothing else is ever dialed.
+ALLOWED_MGMT_IPS = frozenset(f"172.31.250.{i}" for i in range(1, 11))
 
 def is_allowed(cmd):
-    c = cmd.strip().lower()
-    return c.startswith("show ") and not any(x in c for x in DENY)
+    return isinstance(cmd, str) and cmd in ALLOWED_COMMANDS
+
+def validate_mgmt_ip(host):
+    if host not in ALLOWED_MGMT_IPS:
+        raise ValueError(f"management IP not allowlisted: {host!r}")
+    return host
 
 def now_iso():
     return datetime.now(timezone.utc).isoformat()
@@ -33,6 +40,7 @@ def now_iso():
 class SshUnavailable(Exception): pass
 class UnsupportedCommand(Exception): pass
 class ParseError(Exception): pass
+class IncompleteOutput(Exception): pass  # truncated/timed-out/partial: never healthy
 
 # ---------------- parsers (normalized, schema 1.1 compatible) ----------------
 def parse_section(section, raw):
@@ -41,8 +49,8 @@ def parse_section(section, raw):
     if section == "device":
         v = re.search(r"Version ([\w.()]+)", raw)
         h = re.search(r"(\S+) uptime is", raw)
-        if not v and not h:
-            raise ParseError("device: version/hostname not found")
+        if not v or not h:
+            raise IncompleteOutput("device: version/hostname missing (partial output?)")
         return {"hostname": h.group(1) if h else None,
                 "os_version": v.group(1) if v else None, "vendor": "cisco_ios"}
     if section == "interfaces":
@@ -57,6 +65,8 @@ def parse_section(section, raw):
             raise ParseError("interfaces: none parsed")
         return rows
     if section == "ospf":
+        if "Neighbor ID" not in raw:
+            raise IncompleteOutput("ospf: header missing (partial output?)")
         rows = []
         for line in raw.splitlines():
             m = re.match(r"(\S+)\s+\d+\s+(\S+)\s+\S+\s+(\S+)\s+(\S+)", line)
@@ -65,13 +75,30 @@ def parse_section(section, raw):
                              "address": m.group(3), "interface": m.group(4)})
         return rows  # empty is valid (no neighbors), not a failure
     if section == "ted":
-        # Keep actual TED text blocks per node; extract link lines when present.
-        links = []
-        for m in re.finditer(r"(\d+\.\d+\.\d+\.\d+)\s*->\s*(\d+\.\d+\.\d+\.\d+)", raw):
-            links.append({"src": m.group(1), "dst": m.group(2)})
-        return {"raw_chars": len(raw), "links": links,
-                "nodes": len(re.findall(r"Node \d+:", raw)) or None}
+        try:
+            from .ted_parser import parse_ted
+        except ImportError:
+            from hna.ted_parser import parse_ted
+        ted = parse_ted(raw, observed_at=now_iso(), stale=False, provenance="live")
+        links = ted["directed_links"]
+        if not links or not ted["nodes"]:
+            raise IncompleteOutput("ted: no nodes/links parsed")
+        for l in links:
+            if (l["resolution_status"] != "resolved" or not l["physical_link_id"]
+                    or l["te_metric"] is None or l["physical_bw_kbps"] is None
+                    or l["max_reservable_bw_global_kbps"] is None
+                    or any(v is None for v in l["unreserved_bw_global_kbps"])
+                    or any(v is None for v in l["allocated_bw_kbps"])):
+                raise IncompleteOutput(
+                    f"ted: incomplete link {l.get('directed_link_id')} "
+                    f"status={l['resolution_status']} (partial/truncated output?)")
+        ted["directed_link_count"] = len(links)
+        ted["physical_link_count"] = len({l["physical_link_id"] for l in links})
+        ted["node_count"] = len(ted["nodes"])
+        return ted
     if section == "rsvp":
+        if not any(l.lower().startswith("interface") for l in raw.splitlines()[:3]):
+            raise IncompleteOutput("rsvp: header missing (partial output?)")
         rows = []
         for line in raw.splitlines()[1:]:
             p = line.split()
@@ -89,7 +116,9 @@ def parse_section(section, raw):
                              "down_if": None if m.group(4) == "-" else m.group(4),
                              "state": m.group(5)})
         disp = re.search(r"Displayed.*", raw)
-        return {"tunnels": rows, "displayed": disp.group(0) if disp else None}
+        if not disp:
+            raise IncompleteOutput("tunnels: summary line missing (partial output?)")
+        return {"tunnels": rows, "displayed": disp.group(0)}
     raise UnsupportedCommand(section)
 
 # ---------------- SSH transport (lab profile, bounded) ----------------
@@ -107,87 +136,193 @@ def extract_command_output(raw, cmd):
         out.append(line)
     return "\n".join(out).strip() + ("\n" if out else "")
 
-def ssh_transport(host, user, password, connect_timeout=8, command_timeout=20):
-    """Return transport(cmd)->raw using an interactive OpenSSH session.
+def build_ssh_args(host, user, known_hosts_path, connect_timeout=8):
+    """Pinned host keys only. StrictHostKeyChecking=yes with a dedicated
+    known_hosts; no /dev/null, no accept-new, no global fallback."""
+    validate_mgmt_ip(host)
+    if not known_hosts_path or not os.path.isfile(known_hosts_path):
+        raise SshUnavailable("pinned known_hosts file missing; enroll host keys first")
+    with open(known_hosts_path) as f:
+        if not any(line.split()[:1] == [host] for line in f if line.strip() and not line.startswith("#")):
+            raise SshUnavailable(f"no pinned host key for {host}; enroll first")
+    return ["ssh", "-tt", "-o", f"ConnectTimeout={connect_timeout}",
+            "-o", "StrictHostKeyChecking=yes",
+            "-o", f"UserKnownHostsFile={known_hosts_path}",
+            "-o", "GlobalKnownHostsFile=/dev/null",
+            "-o", "HashKnownHosts=no",
+            "-o", "PreferredAuthentications=password", "-o", "PubkeyAuthentication=no",
+            "-o", "NumberOfPasswordPrompts=1",
+            "-o", "KexAlgorithms=+diffie-hellman-group14-sha1,diffie-hellman-group-exchange-sha1",
+            "-o", "HostKeyAlgorithms=+ssh-rsa",
+            "-o", "Ciphers=+aes128-cbc,aes256-cbc,3des-cbc",
+            f"{user}@{host}"]
 
-    Session setup sends the fixed exec command `terminal length 0` before
-    the allowlisted show command so long output (e.g. TED) is not truncated
-    by the IOS pager. This is session-local only, not a configuration
-    change; user commands remain show-only via is_allowed().
-    Legacy algorithms are scoped to this lab invocation only (-o flags),
-    global SSH policy is not weakened."""
+class _Askpass:
+    """Per-session askpass helper in a private 0700 temp dir (unpredictable
+    path, 0700 helper), removed on exit. Password travels only in the ssh
+    child's environment, never on disk, argv, or in logs."""
+    def __init__(self, password):
+        self.password = password; self.dir = None; self.path = None
+    def __enter__(self):
+        self.dir = tempfile.mkdtemp(prefix="hna-askpass-")
+        os.chmod(self.dir, 0o700)
+        fd, self.path = tempfile.mkstemp(dir=self.dir, prefix="askpass-")
+        with os.fdopen(fd, "w") as f:
+            f.write('#!/bin/sh\nprintf %s "$HNA_ASKPASS_PW"\n')
+        os.chmod(self.path, 0o700)
+        return self
+    def env(self):
+        return dict(os.environ, HNA_ASKPASS_PW=self.password,
+                    SSH_ASKPASS=self.path, SSH_ASKPASS_REQUIRE="force", DISPLAY=":0")
+    def __exit__(self, *exc):
+        if self.dir:
+            shutil.rmtree(self.dir, ignore_errors=True)
+        self.password = None
+
+def ssh_transport(host, user, password, known_hosts_path=None,
+                  connect_timeout=8, command_timeout=20):
+    """Return transport(cmd)->raw using an interactive OpenSSH session with
+    pinned host keys. Session-local `terminal length 0` precedes the exact
+    allowlisted show command (not a config change). Output is accepted only
+    when the device prompt returns before the deadline; timeout, pager, or
+    missing prompt raises IncompleteOutput so partial data is never healthy.
+    Legacy algorithms are scoped to this lab invocation only."""
+    validate_mgmt_ip(host)
+    args = build_ssh_args(host, user, known_hosts_path, connect_timeout)
     def run(cmd):
         if not is_allowed(cmd):
             raise UnsupportedCommand(cmd)
-        env = dict(os.environ, HNA_ASKPASS_PW=password,
-                   SSH_ASKPASS="/tmp/hna_askpass.sh", SSH_ASKPASS_REQUIRE="force",
-                   DISPLAY=":0")
-        args = ["ssh", "-tt", "-o", f"ConnectTimeout={connect_timeout}",
-                "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
-                "-o", "PreferredAuthentications=password", "-o", "PubkeyAuthentication=no",
-                "-o", "KexAlgorithms=+diffie-hellman-group14-sha1,diffie-hellman-group-exchange-sha1",
-                "-o", "HostKeyAlgorithms=+ssh-rsa",
-                "-o", "Ciphers=+aes128-cbc,aes256-cbc,3des-cbc",
-                f"{user}@{host}"]
         deadline = time.time() + command_timeout
-        try:
-            proc = subprocess.Popen(args, stdin=subprocess.PIPE,
-                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
-        except OSError as e:
-            raise SshUnavailable(f"ssh spawn {host}: {e}")
-        def read_until_prompt():
-            buf = b""
-            while time.time() < deadline:
-                ready, _, _ = select.select([proc.stdout], [], [], 0.5)
-                if ready:
-                    chunk = os.read(proc.stdout.fileno(), 65536)
-                    if not chunk:
-                        break
-                    buf += chunk
-                    if b"--More--" in buf:  # pager fallback, should not occur
-                        proc.stdin.write(b" "); proc.stdin.flush()
-                        buf = buf.replace(b"--More--", b"")
-                    if re.search(rb"(?m)^\S+#\s*$", buf) or buf.rstrip().endswith(b"#"):
-                        # prompt at end of buffer
-                        if re.search(rb"\S+#\s*$", buf.rstrip()):
-                            break
-                if proc.poll() is not None and not ready:
-                    break
-            return buf
-        try:
-            read_until_prompt()  # login prompt
-            proc.stdin.write(b"terminal length 0\n"); proc.stdin.flush()
-            read_until_prompt()
-            proc.stdin.write((cmd + "\n").encode()); proc.stdin.flush()
-            raw = read_until_prompt().decode(errors="ignore")
-            if time.time() >= deadline and not raw.strip():
-                raise SshUnavailable(f"timeout {host}")
+        with _Askpass(password) as ask:
             try:
-                proc.stdin.write(b"exit\n"); proc.stdin.flush()
-                proc.wait(timeout=5)
-            except Exception:
-                proc.kill()
-        except SshUnavailable:
-            proc.kill(); raise
-        except (BrokenPipeError, OSError) as e:
-            proc.kill(); raise SshUnavailable(f"ssh {host}: {e}")
+                proc = subprocess.Popen(args, stdin=subprocess.PIPE,
+                                        stdout=subprocess.PIPE,
+                                        stderr=subprocess.STDOUT, env=ask.env())
+            except OSError as e:
+                raise SshUnavailable(f"ssh spawn {host}: {e}")
+            state = {"pager": False, "prompt": False}
+            def read_until_prompt():
+                buf = b""; state["prompt"] = False
+                while time.time() < deadline:
+                    ready, _, _ = select.select([proc.stdout], [], [], 0.5)
+                    if ready:
+                        chunk = os.read(proc.stdout.fileno(), 65536)
+                        if not chunk:
+                            break
+                        buf += chunk
+                        if b"--More--" in buf:
+                            state["pager"] = True
+                            proc.stdin.write(b" "); proc.stdin.flush()
+                            buf = buf.replace(b"--More--", b"")
+                        if re.search(rb"\S+#\s*$", buf.rstrip()):
+                            state["prompt"] = True; break
+                    if proc.poll() is not None and not ready:
+                        break
+                return buf
+            try:
+                login = read_until_prompt()
+                if not state["prompt"]:
+                    text = login.decode(errors="ignore")
+                    if "REMOTE HOST IDENTIFICATION HAS CHANGED" in text or "Host key verification failed" in text:
+                        raise SshUnavailable(f"host_key_mismatch {host}")
+                    if "Permission denied" in text:
+                        raise SshUnavailable(f"auth_denied {host}")
+                    raise IncompleteOutput(f"no login prompt from {host} (timeout/partial)")
+                proc.stdin.write(b"terminal length 0\n"); proc.stdin.flush()
+                read_until_prompt()
+                if not state["prompt"]:
+                    raise IncompleteOutput(f"no prompt after terminal length 0 on {host}")
+                proc.stdin.write((cmd + "\n").encode()); proc.stdin.flush()
+                raw = read_until_prompt().decode(errors="ignore")
+                if not state["prompt"]:
+                    raise IncompleteOutput(f"command output incomplete on {host}: {cmd}")
+                if state["pager"]:
+                    raise IncompleteOutput(f"pager seen on {host}: output may be truncated")
+                try:
+                    proc.stdin.write(b"exit\n"); proc.stdin.flush()
+                    proc.wait(timeout=5)
+                except Exception:
+                    proc.kill()
+            except (SshUnavailable, IncompleteOutput):
+                proc.kill(); raise
+            except (BrokenPipeError, OSError) as e:
+                proc.kill(); raise SshUnavailable(f"ssh {host}: {e}")
         out = extract_command_output(raw, cmd)
         if not out.strip():
-            raise SshUnavailable(f"ssh empty output {host}")
+            raise IncompleteOutput(f"empty output {host}: {cmd}")
+        if "% Invalid" in out or "% Ambiguous" in out:
+            raise UnsupportedCommand(cmd)
         return out
     return run
 
-def ensure_askpass():
-    path = "/tmp/hna_askpass.sh"
-    with open(path, "w") as f:
-        f.write('#!/bin/sh\nprintf %s "$HNA_ASKPASS_PW"\n')
-    os.chmod(path, 0o700)
-    return path
+def enroll_host_keys(hosts, known_hosts_path):
+    """Explicit one-time TOFU enrollment (operator-run, never automatic in
+    the polling path). Writes pinned keys atomically 0600 and returns
+    SHA256 fingerprints for out-of-band verification against each router
+    console before trusting them."""
+    for h in hosts:
+        validate_mgmt_ip(h)
+    lines = []
+    for h in hosts:
+        # ssh-keyscan cannot negotiate legacy ssh-rsa host keys on modern
+        # OpenSSH, so enrollment uses one explicit accept-new connection
+        # into a throwaway file. This is TOFU and operator-invoked only;
+        # the polling path itself always uses StrictHostKeyChecking=yes.
+        fd, tmp_kh = tempfile.mkstemp(prefix="hna-enroll-"); os.close(fd)
+        try:
+            subprocess.run(["ssh", "-o", "StrictHostKeyChecking=accept-new",
+                            "-o", f"UserKnownHostsFile={tmp_kh}",
+                            "-o", "GlobalKnownHostsFile=/dev/null",
+                            "-o", "HashKnownHosts=no", "-o", "BatchMode=yes",
+                            "-o", "ConnectTimeout=8",
+                            "-o", "HostKeyAlgorithms=+ssh-rsa",
+                            "-o", "KexAlgorithms=+diffie-hellman-group14-sha1,diffie-hellman-group-exchange-sha1",
+                            "-o", "Ciphers=+aes128-cbc,aes256-cbc,3des-cbc",
+                            f"hna-enroll@{h}", "exit"],
+                           capture_output=True, text=True, timeout=30)
+            with open(tmp_kh) as f:
+                got = [l.strip() for l in f if l.startswith(h + " ")]
+        finally:
+            if os.path.exists(tmp_kh): os.unlink(tmp_kh)
+        if not got:
+            raise SshUnavailable(f"host key enrollment failed for {h}")
+        lines.extend(got)
+    d = os.path.dirname(os.path.abspath(known_hosts_path))
+    os.makedirs(d, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=d, prefix=".known_hosts-")
+    with os.fdopen(fd, "w") as f:
+        f.write("\n".join(lines) + "\n"); f.flush(); os.fsync(f.fileno())
+    os.chmod(tmp, 0o600); os.replace(tmp, known_hosts_path)
+    fps = {}
+    for line in lines:
+        r = subprocess.run(["ssh-keygen", "-lf", "-"], input=line + "\n",
+                           capture_output=True, text=True, timeout=10)
+        parts = r.stdout.split()
+        fps[line.split()[0]] = parts[1] if len(parts) > 1 else "unknown"
+    return fps
+
+def write_snapshot_atomic(path, data):
+    """Atomic JSON snapshot: temp file in same dir + fsync + os.replace +
+    directory fsync. Readers never see a partial snapshot."""
+    d = os.path.dirname(os.path.abspath(path)); os.makedirs(d, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=d, prefix=".snapshot-", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w") as f:
+            json.dump(data, f, indent=1); f.flush(); os.fsync(f.fileno())
+        os.replace(tmp, path)
+        dfd = os.open(d, os.O_DIRECTORY)
+        try: os.fsync(dfd)
+        finally: os.close(dfd)
+    except BaseException:
+        if os.path.exists(tmp): os.unlink(tmp)
+        raise
 
 # ---------------- poller ----------------
 class Poller:
     def __init__(self, devices, transport_factory, interval=60, max_concurrent=3,
                  stale_after=180, db_path=None, backoff_base=60, backoff_max=900):
+        for d in devices:
+            validate_mgmt_ip(d["mgmt_ip"])
         self.devices = devices  # [{id, mgmt_ip}]
         self.transport_factory = transport_factory
         self.interval, self.max_concurrent = interval, max_concurrent
@@ -205,6 +340,8 @@ class Poller:
                              "(ts TEXT, device TEXT, section TEXT, status TEXT, payload TEXT)")
             self._db.execute("CREATE TABLE IF NOT EXISTS cycles "
                              "(ts TEXT, duration_s REAL, ok INT, failed INT, cpu_s REAL, rss_mb REAL, db_bytes INT)")
+            self._db.execute("CREATE TABLE IF NOT EXISTS snapshots "
+                             "(ts TEXT, sha256 TEXT, healthy INT, payload TEXT)")
             self._db.commit()
         else:
             self._db = None
@@ -234,6 +371,9 @@ class Poller:
             except ParseError as e:
                 result[section] = {"status": "parse_error", "collected_at": now_iso(),
                                    "data": None, "error": str(e)}
+            except IncompleteOutput as e:
+                result[section] = {"status": "incomplete", "collected_at": now_iso(),
+                                   "data": None, "error": str(e)[:200]}
         return did, result
 
     def run_cycle(self, force=False):
@@ -248,8 +388,10 @@ class Poller:
                    if force or self.next_due.get(d["id"], 0) <= start]
             skipped = [d["id"] for d in self.devices if d not in due]
             ok = failed = 0
+            results_all = {}
             with ThreadPoolExecutor(max_workers=self.max_concurrent) as ex:
                 for did, result in ex.map(self._collect_device, due):
+                    results_all[did] = result
                     prev = self.state.get(did, {})
                     merged = {}
                     device_ok = all(s["status"] == "ok" for s in result.values())
@@ -275,11 +417,6 @@ class Poller:
                         self.failures[did] = n
                         delay = min(self.backoff_max, self.backoff_base * (2 ** (n - 1)))
                         self.next_due[did] = start + delay
-                    if self._db:
-                        for section, sec in result.items():
-                            self._db.execute("INSERT INTO observations VALUES (?,?,?,?,?)",
-                                             (sec["collected_at"], did, section, sec["status"],
-                                              json.dumps(sec["data"])[:20000]))
             duration = time.time() - start
             rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
             db_bytes = os.path.getsize(self.db_path) if self.db_path and os.path.exists(self.db_path) else 0
@@ -289,10 +426,24 @@ class Poller:
                       "rss_mb": round(rss_mb, 1), "db_bytes": db_bytes}
             self.metrics.append(metric)
             if self._db:
-                self._db.execute("INSERT INTO cycles VALUES (?,?,?,?,?,?,?)",
-                                 (metric["ts"], metric["duration_s"], ok, failed,
-                                  metric["cpu_s"], metric["rss_mb"], db_bytes))
-                self._db.commit()
+                snap = self.snapshot()
+                payload = json.dumps(snap)
+                try:
+                    self._db.execute("BEGIN IMMEDIATE")
+                    for did, result in results_all.items():
+                        for section, sec in result.items():
+                            self._db.execute("INSERT INTO observations VALUES (?,?,?,?,?)",
+                                             (sec["collected_at"], did, section, sec["status"],
+                                              json.dumps(sec["data"])[:200000]))
+                    self._db.execute("INSERT INTO cycles VALUES (?,?,?,?,?,?,?)",
+                                     (metric["ts"], metric["duration_s"], ok, failed,
+                                      metric["cpu_s"], metric["rss_mb"], db_bytes))
+                    self._db.execute("INSERT INTO snapshots VALUES (?,?,?,?)",
+                                     (metric["ts"], hashlib.sha256(payload.encode()).hexdigest(),
+                                      1 if snap["healthy"] else 0, payload))
+                    self._db.commit()
+                except BaseException:
+                    self._db.rollback(); raise
             return metric
         finally:
             self._lock.release()
@@ -313,11 +464,53 @@ class Poller:
         return out
 
     def snapshot(self):
+        fresh = self.freshness()
+        healthy = bool(self.devices) and all(
+            len(self.state.get(d["id"], {})) == len(SECTIONS) and
+            all(sec["status"] == "ok" and not fresh[d["id"]][name]["stale"]
+                for name, sec in self.state[d["id"]].items())
+            for d in self.devices)
+        ted = None
+        for d in self.devices:
+            sec = self.state.get(d["id"], {}).get("ted", {})
+            if sec.get("status") == "ok" and sec.get("data"):
+                ted = {"source_device": d["id"], "node_count": sec["data"].get("node_count"),
+                       "directed_link_count": sec["data"].get("directed_link_count"),
+                       "physical_link_count": sec["data"].get("physical_link_count")}
+                break
         return {"schema": "1.1", "provenance": "live", "collected_at": now_iso(),
-                "stale_after_s": self.stale_after,
+                "healthy": healthy, "health": "healthy" if healthy else "degraded",
+                "stale_after_s": self.stale_after, "ted_summary": ted,
                 "devices": [{"id": d["id"], "mgmt_ip": d["mgmt_ip"],
                              "sections": self.state.get(d["id"], {})} for d in self.devices],
-                "freshness": self.freshness(), "metrics": self.metrics[-5:]}
+                "freshness": fresh, "metrics": self.metrics[-5:]}
+
+    def run_scheduled(self, minutes, on_cycle=None, clock=time.time, sleep=time.sleep):
+        """60s start-to-start scheduling: cycle starts are interval apart,
+        never overlapping; an overrun is reported and the next cycle starts
+        immediately (no catch-up burst). Returns list of cycle metrics."""
+        deadline = clock() + minutes * 60
+        next_start = clock(); out = []
+        while True:
+            wait = next_start - clock()
+            if wait > 0:
+                sleep(wait)
+            start = clock()
+            metric = self.run_cycle()
+            if metric is None:
+                metric = {"ts": now_iso(), "skipped_overlap": True}
+            duration = clock() - start
+            metric["scheduled_start_offset_s"] = round(start - (next_start), 3)
+            metric["overrun_s"] = round(max(0.0, duration - self.interval), 3)
+            out.append(metric)
+            if on_cycle:
+                on_cycle(metric, len(out))
+            next_start = start + self.interval
+            if next_start > deadline:
+                break
+            if clock() > next_start:
+                next_start = clock()  # overrun: no burst catch-up
+        return out
 
 def reconcile_tunnels(snapshot_devices, design_intents):
     """design_intents: list of tunnel names expected. Returns observed vs intent."""
