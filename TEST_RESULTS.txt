@@ -1,0 +1,29 @@
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_N02_structured_input (test_contract.ApiTests.test_N02_structured_input) ... ok
+test_N05_spoof (test_contract.ApiTests.test_N05_spoof) ... ok
+test_N10_unauth_and_expired (test_contract.ApiTests.test_N10_unauth_and_expired) ... ok
+test_fail_closed_startup (test_contract.ApiTests.test_fail_closed_startup) ... ok
+test_no_execute (test_contract.ApiTests.test_no_execute) ... ok
+test_N02_invalid_requests (test_contract.DomainTests.test_N02_invalid_requests) ... ok
+test_N02_unknown (test_contract.DomainTests.test_N02_unknown) ... ok
+test_N03_band7_only (test_contract.DomainTests.test_N03_band7_only) ... ok
+test_N03_priority_zero (test_contract.DomainTests.test_N03_priority_zero) ... ok
+test_N07_stale_snapshot (test_contract.DomainTests.test_N07_stale_snapshot) ... ok
+test_N07_stale_unknown_unresolved (test_contract.DomainTests.test_N07_stale_unknown_unresolved) ... ok
+test_N04_digest_expiry (test_contract.GuardTests.test_N04_digest_expiry) ... ok
+test_N04_infeasible (test_contract.GuardTests.test_N04_infeasible) ... ok
+test_N05_wrong_actor (test_contract.GuardTests.test_N05_wrong_actor) ... ok
+test_N06_backup_missing_corrupt_unverified_or_wrong_scope (test_contract.GuardTests.test_N06_backup_missing_corrupt_unverified_or_wrong_scope) ... ok
+test_N06_drift (test_contract.GuardTests.test_N06_drift) ... ok
+test_mock_positive (test_contract.GuardTests.test_mock_positive) ... ok
+test_requested_backup_unavailable (test_contract.GuardTests.test_requested_backup_unavailable) ... ok
+test_N01_ordered_loop (test_contract.PlannerTests.test_N01_ordered_loop) ... skipped 'NetworkX absent; independent isolated runtime required'
+test_backup_physical (test_contract.PlannerTests.test_backup_physical) ... skipped 'NetworkX absent; independent isolated runtime required'
+test_feasible_bandwidth (test_contract.PlannerTests.test_feasible_bandwidth) ... skipped 'NetworkX absent; independent isolated runtime required'
+test_search_limit (test_contract.PlannerTests.test_search_limit) ... skipped 'NetworkX absent; independent isolated runtime required'
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.161s
+
+OK (skipped=4)
