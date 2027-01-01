@@ -1,0 +1,3 @@
+MPLS Traffic-Eng Tunnels Brief
+Headend Tunnel   Tailend        State
+(no head-end tunnels on this transit router)

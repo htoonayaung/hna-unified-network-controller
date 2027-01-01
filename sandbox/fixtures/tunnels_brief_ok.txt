@@ -1,0 +1,3 @@
+Headend Tunnel   Tailend        State  Setup Hold  Bandwidth(kbps)
+PE1     Tunnel1  PE2            up     7     7     20000
+R1      Tunnel1  R10            up     7     7     50000
