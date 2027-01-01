@@ -82,3 +82,17 @@ class ApiGuards(unittest.TestCase):
         self.clock[0]=NOW+timedelta(seconds=121)
         self.assertEqual(self.c.post(f"/api/v1/changes/{pid}/approve",json={"plan_digest":p["plan_digest"]},headers={"Authorization":"Bearer b"}).status_code,409)
 if __name__=="__main__": unittest.main()
+class NodeDisjointRegression(unittest.TestCase):
+    def test_direct_primary_no_alternate(self):
+        s=snap([link(10,10,1,4,100,1)],nodes=(1,4))
+        r=compute(s,req(backup_mode="node"),NOW)
+        self.assertEqual(r.backup_status,"NO_FEASIBLE_PATH"); self.assertIsNone(r.backup)
+    def test_parallel_physical_distinct_backup(self):
+        s=snap([link(10,10,1,4,100,1),link(11,11,1,4,100,5)],nodes=(1,4))
+        r=compute(s,req(backup_mode="node"),NOW)
+        self.assertEqual(r.backup.edge_ids,(N(11),))
+    def test_multihop_node_disjoint(self):
+        ls=[link(10,10,1,2),link(11,11,2,4),link(12,12,1,3),link(13,13,3,4)]
+        r=compute(snap(ls),req(backup_mode="node"),NOW)
+        self.assertFalse(set(r.primary.nodes[1:-1])&set(r.backup.nodes[1:-1]))
+        self.assertFalse(set(r.primary.edge_ids)&set(r.backup.edge_ids))
