@@ -1,0 +1,12 @@
+fastapi==0.168.4
+pydantic==2.14.4
+networkx==3.7
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.11
+alembic==1.20.1
+nornir==3.6.1
+netmiko==4.8.0
+nornir-netmiko==1.1.0
+textfsm==2.1.0
+ntc-templates==9.4.1
+uvicorn==0.58.0

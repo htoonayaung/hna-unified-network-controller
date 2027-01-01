@@ -1,0 +1,10 @@
+FROM python:3.13-slim
+WORKDIR /app
+COPY deploy/requirements.lock.txt /tmp/requirements.lock.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.lock.txt && useradd -m hna
+COPY backend /app/backend
+COPY deploy/worker_main.py /app/worker_main.py
+USER hna
+ENV PYTHONPATH=/app/backend HNA_WORKER_ENABLED=false
+HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD test -f /tmp/hna-worker-heartbeat
+CMD ["python","worker_main.py"]

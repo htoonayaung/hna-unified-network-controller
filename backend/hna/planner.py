@@ -36,8 +36,8 @@ def compute(snapshot, request, now, *, max_candidates=1000, seconds=2.0):
     status,primary = choose(required=request.required_nodes)
     if primary is None or request.backup_mode=="none":
         return Result(status=status,primary=primary)
-    blocked = {links[i].physical_id for i in primary.edge_ids} if request.backup_mode=="link" else set()
+    blocked = {links[i].physical_id for i in primary.edge_ids}
     nodes = set(primary.nodes[1:-1]) if request.backup_mode=="node" else set()
-    # Required nodes constrain primary only; common physical links excluded in link mode.
+    # Required nodes constrain primary only; primary physical links excluded in both disjoint modes.
     backup_status,backup = choose(blocked,nodes)
     return Result(status=status,primary=primary,backup_status=backup_status,backup=backup)
