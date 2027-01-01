@@ -8,6 +8,7 @@ services:
   api:
     build: {context: ., dockerfile: deploy/Dockerfile.api}
     environment:
+      HNA_MVP_TOKEN: ${HNA_MVP_TOKEN:?set HNA_MVP_TOKEN}
       HNA_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?set POSTGRES_USER}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:?set POSTGRES_DB}
     depends_on: [db]
   worker:
@@ -23,3 +24,6 @@ services:
     volumes: ["hna-db:/var/lib/postgresql"]
     healthcheck: {test: ["CMD-SHELL","pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"], interval: 5s, timeout: 3s, retries: 10}
 volumes: {hna-db: {}}
+networks:
+  default:
+    internal: true
