@@ -8,7 +8,7 @@ SSH availability from parser / unsupported-command errors, cycle metrics.
 Disabled by default: runner requires explicit enable flag + credentials via
 environment (never stored in repo). No router configuration commands.
 """
-import json, os, re, resource, sqlite3, subprocess, threading, time
+import json, os, re, resource, select, sqlite3, subprocess, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
@@ -93,8 +93,27 @@ def parse_section(section, raw):
     raise UnsupportedCommand(section)
 
 # ---------------- SSH transport (lab profile, bounded) ----------------
+def extract_command_output(raw, cmd):
+    """Strip PTY echo/prompts/pager from interactive session output."""
+    text = raw.replace("\r", "").replace("--More--", "")
+    lines = text.splitlines()
+    out = []
+    for line in lines:
+        stripped = line.strip()
+        if stripped.endswith(cmd) or stripped.endswith("terminal length 0"):
+            continue
+        if re.fullmatch(r"\S+#", stripped):
+            continue
+        out.append(line)
+    return "\n".join(out).strip() + ("\n" if out else "")
+
 def ssh_transport(host, user, password, connect_timeout=8, command_timeout=20):
-    """Return transport(cmd)->raw using OpenSSH + askpass from environment.
+    """Return transport(cmd)->raw using an interactive OpenSSH session.
+
+    Session setup sends the fixed exec command `terminal length 0` before
+    the allowlisted show command so long output (e.g. TED) is not truncated
+    by the IOS pager. This is session-local only, not a configuration
+    change; user commands remain show-only via is_allowed().
     Legacy algorithms are scoped to this lab invocation only (-o flags),
     global SSH policy is not weakened."""
     def run(cmd):
@@ -103,21 +122,58 @@ def ssh_transport(host, user, password, connect_timeout=8, command_timeout=20):
         env = dict(os.environ, HNA_ASKPASS_PW=password,
                    SSH_ASKPASS="/tmp/hna_askpass.sh", SSH_ASKPASS_REQUIRE="force",
                    DISPLAY=":0")
-        args = ["ssh", "-o", f"ConnectTimeout={connect_timeout}",
+        args = ["ssh", "-tt", "-o", f"ConnectTimeout={connect_timeout}",
                 "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
                 "-o", "PreferredAuthentications=password", "-o", "PubkeyAuthentication=no",
                 "-o", "KexAlgorithms=+diffie-hellman-group14-sha1,diffie-hellman-group-exchange-sha1",
                 "-o", "HostKeyAlgorithms=+ssh-rsa",
                 "-o", "Ciphers=+aes128-cbc,aes256-cbc,3des-cbc",
-                f"{user}@{host}", cmd]
+                f"{user}@{host}"]
+        deadline = time.time() + command_timeout
         try:
-            p = subprocess.run(args, capture_output=True, text=True,
-                               timeout=command_timeout, env=env, stdin=subprocess.DEVNULL)
-        except subprocess.TimeoutExpired:
-            raise SshUnavailable(f"timeout {host}")
-        out = p.stdout or ""
-        if p.returncode != 0 and not out.strip():
-            raise SshUnavailable(f"ssh rc={p.returncode} {host}: {(p.stderr or '')[-200:]}")
+            proc = subprocess.Popen(args, stdin=subprocess.PIPE,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
+        except OSError as e:
+            raise SshUnavailable(f"ssh spawn {host}: {e}")
+        def read_until_prompt():
+            buf = b""
+            while time.time() < deadline:
+                ready, _, _ = select.select([proc.stdout], [], [], 0.5)
+                if ready:
+                    chunk = os.read(proc.stdout.fileno(), 65536)
+                    if not chunk:
+                        break
+                    buf += chunk
+                    if b"--More--" in buf:  # pager fallback, should not occur
+                        proc.stdin.write(b" "); proc.stdin.flush()
+                        buf = buf.replace(b"--More--", b"")
+                    if re.search(rb"(?m)^\S+#\s*$", buf) or buf.rstrip().endswith(b"#"):
+                        # prompt at end of buffer
+                        if re.search(rb"\S+#\s*$", buf.rstrip()):
+                            break
+                if proc.poll() is not None and not ready:
+                    break
+            return buf
+        try:
+            read_until_prompt()  # login prompt
+            proc.stdin.write(b"terminal length 0\n"); proc.stdin.flush()
+            read_until_prompt()
+            proc.stdin.write((cmd + "\n").encode()); proc.stdin.flush()
+            raw = read_until_prompt().decode(errors="ignore")
+            if time.time() >= deadline and not raw.strip():
+                raise SshUnavailable(f"timeout {host}")
+            try:
+                proc.stdin.write(b"exit\n"); proc.stdin.flush()
+                proc.wait(timeout=5)
+            except Exception:
+                proc.kill()
+        except SshUnavailable:
+            proc.kill(); raise
+        except (BrokenPipeError, OSError) as e:
+            proc.kill(); raise SshUnavailable(f"ssh {host}: {e}")
+        out = extract_command_output(raw, cmd)
+        if not out.strip():
+            raise SshUnavailable(f"ssh empty output {host}")
         return out
     return run
 
