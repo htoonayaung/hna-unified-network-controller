@@ -4,6 +4,7 @@ services:
     ports: ["127.0.0.1:${HNA_GATEWAY_PORT:-8080}:8080"]
     volumes: ["./deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro"]
     depends_on: [api]
+    networks: [edge, backend]
     healthcheck: {test: ["CMD","wget","-qO-","http://127.0.0.1:8080/health"], interval: 10s, timeout: 3s, retries: 5}
   api:
     build: {context: ., dockerfile: deploy/Dockerfile.api}
@@ -11,10 +12,12 @@ services:
       HNA_MVP_TOKEN: ${HNA_MVP_TOKEN:?set HNA_MVP_TOKEN}
       HNA_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?set POSTGRES_USER}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:?set POSTGRES_DB}
     depends_on: [db]
+    networks: [backend]
   worker:
     build: {context: ., dockerfile: deploy/Dockerfile.worker}
     environment: {HNA_WORKER_ENABLED: "false"}
     depends_on: [db]
+    networks: [backend]
   db:
     image: postgres:18
     environment:
@@ -22,8 +25,10 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
     volumes: ["hna-db:/var/lib/postgresql"]
+    networks: [backend]
     healthcheck: {test: ["CMD-SHELL","pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"], interval: 5s, timeout: 3s, retries: 10}
 volumes: {hna-db: {}}
 networks:
-  default:
+  edge: {}
+  backend:
     internal: true
