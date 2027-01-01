@@ -1,3 +1,4 @@
-# Muse 01 — Luna, Platform Engineer
-Branch: `muse-01/platform-research`
-Task HNA-002 only: research open-source component compatibility, dependencies, licenses, proposed versions, deployment architecture. Deliver `docs/platform-compatibility.md` via draft PR. Do not deploy, access live server/router, change main, or merge. Report PR URL + commit ID.
+# Muse-01 assignment — HNA-002
+Branch: muse-01/platform-research
+Read AGENTS.md, docs/BLUEPRINT.md and docs/ROADMAP.md. Research proposed FastAPI, PostgreSQL, Nornir, Netmiko, NTC/TextFSM, NetworkX, Cytoscape.js, Nginx and optional OpenDaylight from official docs. Deliver docs/platform-compatibility.md: supported versions, proposed tested pin candidates (not falsely certified), license/notice obligations to track, maintenance and dependency risks, multi-vendor transport vs MPLS-TE feature gap, 8vCPU/16GB resource considerations, minimal four-service Compose network plan. Identify any need to change design with evidence.
+Do not implement Compose deployment, install/run third-party code, touch sandbox, edit another agent's paths, connect servers or merge. Open draft PR with evidence links, decision alternatives and blockers. Ask lead before more scope. Send PR URL and commit ID to owner via Muse Network.

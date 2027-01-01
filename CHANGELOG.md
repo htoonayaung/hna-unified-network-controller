@@ -1,4 +1,6 @@
-# Changelog
-
-## v0.3 starter — 2027-01-01
-- Collaboration starter: AGENTS, blueprint v0.2, roadmap, workstreams, sandbox prototype (15 tests).
+# Change log
+## v0.3-draft (2027-01-01)
+- Import untouched sandbox reference.
+- Consolidate proposed architecture and collaboration gates.
+- Assign independent OSS research and regression review.
+- No runtime implementation or deployment changes.

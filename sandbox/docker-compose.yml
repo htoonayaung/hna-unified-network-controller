@@ -1,0 +1,10 @@
+services:
+  hna-sandbox:
+    build: .
+    ports: ["127.0.0.1:8080:8080"]   # localhost only; never publish wider in sandbox
+    environment:
+      HNA_TOKEN: "${HNA_TOKEN:-}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
