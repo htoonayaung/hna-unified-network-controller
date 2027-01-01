@@ -1,0 +1,12 @@
+{"enrolled_on": "VM106", "method": "explicit TOFU accept-new, verify against router consoles",
+ "fingerprints": {
+  "172.31.250.1": "SHA256:VstTZQMZNj72NSb2vY8bK9I4yMlDiNN4dPqPwyBbVhs",
+  "172.31.250.2": "SHA256:MmeDafJyaAISZGVfSC6ofV9EFDTur6RJb19Dj5+b0zA",
+  "172.31.250.3": "SHA256:wlo8zpcwNRAQule96YKfY4HAlOgKeNpX+rU9V6bKJJc",
+  "172.31.250.4": "SHA256:dp0Ta3RRv15AAoRKJtIwFyGAogUm3wvKGXCUgXtzzLg",
+  "172.31.250.5": "SHA256:h8gVW+36zb86e86ugiP0R8Kt5f625paez9iIgQRFRgo",
+  "172.31.250.6": "SHA256:X+kxHA7irX2wlEOxygYG8SinJ8d0Z17+ErNv9Dr94Zk",
+  "172.31.250.7": "SHA256:CpNJrUuy29mt/UwzsSmIRGk/K+zZvEbQIcnEiw79Q+w",
+  "172.31.250.8": "SHA256:1d9Q7NFH579Qfty8RtAyBBWiNi66x8plJJJz9M/imEg",
+  "172.31.250.9": "SHA256:zAXVHKgdAoatra8zhX6N3l6k893mXIssmeO2FRLNGtU",
+  "172.31.250.10": "SHA256:o+YVxvoVx4uRcoK8H+20T11u97NCz+jCZx03nj0Y8IY"}}
