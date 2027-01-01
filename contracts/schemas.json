@@ -1,1 +1,103 @@
-{"device":{"device_id":"str","hostname":"str","loopback":"str|null","mgmt_ip":"str|null","model":"str|null","os_version":"str|null","role":"PE|P|CE|unknown","vendor":"str"},"interface":{"admin_up":"bool","bandwidth_mbps":"number|null","description":"str|null","device_id":"str","ipv4":"str|null","mtu":"int|null","name":"str","oper_up":"bool","ospf_cost":"int|null","reservable_mbps":"number|null","reserved_mbps":"number|null","te_metric":"int|null"},"ospf":{"areas":["str"],"device_id":"str","neighbors":[{"cost":"int","interface":"str","neighbor_id":"str","state":"FULL|other"}],"router_id":"str"},"rsvp":{"device_id":"str","neighbors":["str"],"sessions":[{"dst":"str","src":"str","state":"up|down","tunnel_id":"int"}]},"schema_version":"1.0","ted_link":{"affinity":"int|null","dst":"str","interface":"str","metric":"int","provenance":"headend|synthetic","reservable_mbps":"number","src":"str","srlg":["int"],"stale":"bool","unreserved_mbps_by_priority":["number x8"]},"tunnel":{"affinity_exclude":"int|null","affinity_include":"int|null","bandwidth_mbps":"number","device_id":"str","dst":"str","explicit_path":["str"],"hold_priority":"0-7","name":"str","path_option":"dynamic|explicit","resolved_hops":[{"hop":"str","resolution":"resolved|unresolved"}],"setup_priority":"0-7","src":"str","state":"up|down","tunnel_id":"int"}}
+{
+ "device": {
+  "device_id": "str",
+  "hostname": "str",
+  "loopback": "str|null",
+  "mgmt_ip": "str|null",
+  "model": "str|null",
+  "os_version": "str|null",
+  "role": "PE|P|CE|unknown",
+  "vendor": "str"
+ },
+ "interface": {
+  "admin_up": "bool",
+  "bandwidth_mbps": "number|null",
+  "description": "str|null",
+  "device_id": "str",
+  "ipv4": "str|null",
+  "mtu": "int|null",
+  "name": "str",
+  "oper_up": "bool",
+  "ospf_cost": "int|null",
+  "reservable_mbps": "number|null",
+  "reserved_mbps": "number|null",
+  "te_metric": "int|null"
+ },
+ "ospf": {
+  "areas": [
+   "str"
+  ],
+  "device_id": "str",
+  "neighbors": [
+   {
+    "cost": "int",
+    "interface": "str",
+    "neighbor_id": "str",
+    "state": "FULL|other"
+   }
+  ],
+  "router_id": "str"
+ },
+ "rsvp": {
+  "device_id": "str",
+  "neighbors": [
+   "str"
+  ],
+  "sessions": [
+   {
+    "dst": "str",
+    "src": "str",
+    "state": "up|down",
+    "tunnel_id": "int"
+   }
+  ]
+ },
+ "schema_version": "1.1",
+ "ted_link": {
+  "affinity": "int|null",
+  "dst": "str",
+  "interface": "str",
+  "metric": "int",
+  "provenance": "headend|synthetic",
+  "reservable_mbps": "number|null unknown!=0",
+  "src": "str",
+  "srlg": [
+   "int"
+  ],
+  "stale": "bool",
+  "unreserved_mbps_by_priority": [
+   "number x8"
+  ],
+  "link_id": "str directed",
+  "physical_link_id": "str"
+ },
+ "tunnel": {
+  "affinity_exclude": "int|null",
+  "affinity_include": "int|null",
+  "bandwidth_mbps": "number",
+  "device_id": "str",
+  "dst": "str",
+  "explicit_path": [
+   "str"
+  ],
+  "hold_priority": "0-7",
+  "name": "str",
+  "path_option": "dynamic|explicit",
+  "resolved_hops": [
+   {
+    "hop": "str",
+    "resolution": "resolved|unresolved"
+   }
+  ],
+  "setup_priority": "0-7",
+  "src": "str",
+  "state": "up|down",
+  "tunnel_id": "int"
+ },
+ "section": {
+  "status": "ok|partial|unreachable|auth_failed|timeout|parse_error|unsupported|stale",
+  "collected_at": "tz-aware ISO8601",
+  "data": "object|list|null",
+  "error": "str|null"
+ }
+}
