@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HNA · Network Controller</title><link rel="stylesheet" href="/assets/main.css"><script defer src="/assets/main.js"></script></head>
+<body>
+<header class="top">
+ <div class="brand"><span class="mark" aria-hidden="true">H</span><div><strong>HNA</strong><span>Unified Network Controller</span></div></div>
+ <div class="top-right"><span class="mode"><i></i> OFFLINE LAB</span><span id="clock"></span><button id="logout" hidden>Lock</button></div>
+</header>
+<main>
+<section id="signin" class="signin">
+ <div class="sign-inner"><span class="eyebrow">LOCAL ACCESS</span><h1>Controller access</h1><p>Enter the offline access token configured by your administrator. All network data is synthetic.</p>
+ <form id="login-form"><label for="token">Access token</label><input id="token" type="password" autocomplete="off" required placeholder="Local access token"><button class="primary" type="submit">Open controller</button></form><p role="alert" id="login-error" class="error"></p></div>
+</section>
+<div id="workspace" hidden>
+ <div class="heading"><div><span class="eyebrow">NETWORK / MPLS TRAFFIC ENGINEERING</span><h1>Network overview</h1></div><button id="refresh">Refresh fixture</button></div>
+ <div class="notice"><span class="dot amber"></span><span>Simulation only · No router polling, traffic measurement or configuration changes.</span></div>
+ <div class="metrics">
+  <div><span>Routers</span><strong id="m-routers">—</strong></div>
+  <div><span>Physical links</span><strong id="m-links">—</strong></div>
+  <div><span>Design tunnels</span><strong id="m-tunnels">—</strong></div>
+  <div><span>Live SSH</span><strong class="muted">Not polled</strong></div>
+  <div><span>Operational changes</span><strong class="muted">Disabled</strong></div>
+ </div>
+ <div class="work-grid">
+  <section class="graph-area">
+   <div class="section-head"><div><span class="eyebrow">TOPOLOGY</span><h2>R1–R10 backbone</h2></div><span id="fixture-rev" class="sub"></span></div>
+   <svg id="topology" role="group" aria-label="Interactive R1 to R10 synthetic network topology" viewBox="0 0 940 450"></svg>
+   <div class="legend"><span><i class="line-key"></i>Eligible</span><span><i class="line-key impaired"></i>Unavailable / uncertain</span><span><i class="line-key green"></i>Primary preview</span><span><i class="line-key blue"></i>Backup preview</span></div>
+   <div class="graph-foot"><span id="link-info">Select a router or link to inspect.</span><span>All capacities synthetic</span></div>
+   <div id="device-detail" class="detail" aria-live="polite"><span class="eyebrow">DEVICE INSPECTOR</span><p>Select a router to inspect outgoing links and configured tunnel intent.</p></div>
+  </section>
+  <aside class="planner-area">
+   <span class="eyebrow">CSPF / DRY RUN</span><h2>Path computation</h2>
+   <form id="plan-form">
+    <div class="pair"><label>Head-end<select id="src" required></select></label><label>Tail-end<select id="dst" required></select></label></div>
+    <label>Requested bandwidth (Mbps)<input type="number" id="bandwidth" min="1" max="100000" value="20" required></label>
+    <label>Primary waypoints (ordered)<input id="required" placeholder="R7,R5"></label>
+    <label>Excluded nodes<input id="excluded" placeholder="R6"></label>
+    <label>Backup mode<select id="backup"><option value="link">Physical link disjoint</option><option value="node">Node + link disjoint</option><option value="none">None</option></select></label>
+    <div class="policy"><span>Priority</span><strong>7 / 7</strong><span>Preemption</span><strong>Disabled</strong></div>
+    <button class="primary" id="calculate" type="submit">Calculate candidate paths</button>
+   </form>
+   <p id="plan-error" class="error" role="alert"></p>
+   <div id="result" aria-live="polite"><p class="sub">Preview uses the server's CSPF engine. No reservation or router changes.</p></div>
+  </aside>
+ </div>
+ <section class="tunnel-section"><div class="section-head"><div><span class="eyebrow">RSVP-TE</span><h2>Configured tunnel intent</h2></div><span class="sub">Not observed on routers</span></div>
+ <div class="table-wrap"><table><thead><tr><th>Tunnel</th><th>Head-end</th><th>Tail-end</th><th>Intended path</th><th>Operational state</th></tr></thead><tbody id="tunnels"></tbody></table></div></section>
+ <section class="inventory-section"><div class="section-head"><div><span class="eyebrow">NODES</span><h2>Device inventory</h2></div><span class="sub" id="inventory-count"></span></div><div class="inventory" id="inventory"></div></section>
+ <footer id="notes"></footer>
+</div>
+</main>
+</body></html>
