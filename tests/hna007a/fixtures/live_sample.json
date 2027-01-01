@@ -1,0 +1,1691 @@
+{
+ "schema": "1.1",
+ "provenance": "live",
+ "collected_at": "2027-01-02T00:35:14.093188+06:30",
+ "devices": [
+  {
+   "id": "R1",
+   "mgmt_ip": "172.31.250.1",
+   "vendor": "cisco",
+   "os_version": "15.4(2)T4",
+   "provenance": "live",
+   "collected_at": "2027-01-02T00:35:14.093188+06:30",
+   "sections": {
+    "device": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "interfaces": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ospf": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ted": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "rsvp": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "tunnels": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    }
+   },
+   "interfaces": [
+    {
+     "name": "Ethernet0/0",
+     "ip": "10.10.10.1",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/1",
+     "ip": "10.10.10.5",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/2",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet0/3",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/0",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/1",
+     "ip": "172.31.250.1",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/2",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/3",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Loopback1",
+     "ip": "1.1.1.1",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Tunnel104",
+     "ip": "1.1.1.1",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Tunnel110",
+     "ip": "1.1.1.1",
+     "status": "up",
+     "protocol": "up"
+    }
+   ],
+   "ospf_neighbors": [
+    {
+     "neighbor_id": "1.1.1.6",
+     "state": "FULL/",
+     "address": "00:00:37",
+     "interface": "10.10.10.6"
+    },
+    {
+     "neighbor_id": "1.1.1.2",
+     "state": "FULL/",
+     "address": "00:00:39",
+     "interface": "10.10.10.2"
+    }
+   ],
+   "rsvp": [
+    {
+     "interface": "Et0/0",
+     "rsvp": "ena",
+     "allocated": "40M",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et0/1",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "50M",
+     "flow_max": "50M"
+    }
+   ],
+   "tunnels": [
+    {
+     "name": "HNA-TE-R1-TO-R4",
+     "destination": "1.1.1.4",
+     "up_if": null,
+     "down_if": "Et0/0",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R1-TO-R10",
+     "destination": "1.1.1.10",
+     "up_if": null,
+     "down_if": "Et0/0",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R4-TO-R1",
+     "destination": "1.1.1.1",
+     "up_if": "Et0/0",
+     "down_if": null,
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R10-TO-R1",
+     "destination": "1.1.1.1",
+     "up_if": "Et0/0",
+     "down_if": null,
+     "state": "up/up"
+    }
+   ],
+   "tunnel_displayed": "Displayed 2 (of 2) heads, 0 (of 0) midpoints, 2 (of 2) tails"
+  },
+  {
+   "id": "R2",
+   "mgmt_ip": "172.31.250.2",
+   "vendor": "cisco",
+   "os_version": "15.4(2)T4",
+   "provenance": "live",
+   "collected_at": "2027-01-02T00:35:14.093188+06:30",
+   "sections": {
+    "device": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "interfaces": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ospf": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ted": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "rsvp": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "tunnels": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    }
+   },
+   "interfaces": [
+    {
+     "name": "Ethernet0/0",
+     "ip": "10.10.10.9",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/1",
+     "ip": "10.10.10.13",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/2",
+     "ip": "10.10.10.17",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/3",
+     "ip": "10.10.10.2",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/0",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/1",
+     "ip": "172.31.250.2",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/2",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/3",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Loopback1",
+     "ip": "1.1.1.2",
+     "status": "up",
+     "protocol": "up"
+    }
+   ],
+   "ospf_neighbors": [
+    {
+     "neighbor_id": "1.1.1.1",
+     "state": "FULL/",
+     "address": "00:00:35",
+     "interface": "10.10.10.1"
+    },
+    {
+     "neighbor_id": "1.1.1.3",
+     "state": "FULL/",
+     "address": "00:00:34",
+     "interface": "10.10.10.18"
+    },
+    {
+     "neighbor_id": "1.1.1.6",
+     "state": "FULL/",
+     "address": "00:00:36",
+     "interface": "10.10.10.14"
+    },
+    {
+     "neighbor_id": "1.1.1.7",
+     "state": "FULL/",
+     "address": "00:00:38",
+     "interface": "10.10.10.10"
+    }
+   ],
+   "rsvp": [
+    {
+     "interface": "Et0/0",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et0/1",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "50M",
+     "flow_max": "50M"
+    },
+    {
+     "interface": "Et0/2",
+     "rsvp": "ena",
+     "allocated": "40M",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et0/3",
+     "rsvp": "ena",
+     "allocated": "40M",
+     "if_max": "100M",
+     "flow_max": "100M"
+    }
+   ],
+   "tunnels": [
+    {
+     "name": "HNA-TE-R1-TO-R4",
+     "destination": "1.1.1.4",
+     "up_if": "Et0/3",
+     "down_if": "Et0/2",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R1-TO-R10",
+     "destination": "1.1.1.10",
+     "up_if": "Et0/3",
+     "down_if": "Et0/2",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R4-TO-R1",
+     "destination": "1.1.1.1",
+     "up_if": "Et0/2",
+     "down_if": "Et0/3",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R10-TO-R1",
+     "destination": "1.1.1.1",
+     "up_if": "Et0/2",
+     "down_if": "Et0/3",
+     "state": "up/up"
+    }
+   ],
+   "tunnel_displayed": "Displayed 0 (of 0) heads, 4 (of 4) midpoints, 0 (of 0) tails"
+  },
+  {
+   "id": "R3",
+   "mgmt_ip": "172.31.250.3",
+   "vendor": "cisco",
+   "os_version": "15.4(2)T4",
+   "provenance": "live",
+   "collected_at": "2027-01-02T00:35:14.093188+06:30",
+   "sections": {
+    "device": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "interfaces": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ospf": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ted": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "rsvp": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "tunnels": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    }
+   },
+   "interfaces": [
+    {
+     "name": "Ethernet0/0",
+     "ip": "10.10.10.21",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/1",
+     "ip": "10.10.10.18",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/2",
+     "ip": "10.10.10.25",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/3",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/0",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/1",
+     "ip": "172.31.250.3",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/2",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/3",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Loopback1",
+     "ip": "1.1.1.3",
+     "status": "up",
+     "protocol": "up"
+    }
+   ],
+   "ospf_neighbors": [
+    {
+     "neighbor_id": "1.1.1.4",
+     "state": "FULL/",
+     "address": "00:00:37",
+     "interface": "10.10.10.26"
+    },
+    {
+     "neighbor_id": "1.1.1.2",
+     "state": "FULL/",
+     "address": "00:00:39",
+     "interface": "10.10.10.17"
+    },
+    {
+     "neighbor_id": "1.1.1.5",
+     "state": "FULL/",
+     "address": "00:00:35",
+     "interface": "10.10.10.22"
+    }
+   ],
+   "rsvp": [
+    {
+     "interface": "Et0/0",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et0/1",
+     "rsvp": "ena",
+     "allocated": "40M",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et0/2",
+     "rsvp": "ena",
+     "allocated": "40M",
+     "if_max": "100M",
+     "flow_max": "100M"
+    }
+   ],
+   "tunnels": [
+    {
+     "name": "HNA-TE-R1-TO-R4",
+     "destination": "1.1.1.4",
+     "up_if": "Et0/1",
+     "down_if": "Et0/2",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R1-TO-R10",
+     "destination": "1.1.1.10",
+     "up_if": "Et0/1",
+     "down_if": "Et0/2",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R4-TO-R1",
+     "destination": "1.1.1.1",
+     "up_if": "Et0/2",
+     "down_if": "Et0/1",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R10-TO-R1",
+     "destination": "1.1.1.1",
+     "up_if": "Et0/2",
+     "down_if": "Et0/1",
+     "state": "up/up"
+    }
+   ],
+   "tunnel_displayed": "Displayed 0 (of 0) heads, 4 (of 4) midpoints, 0 (of 0) tails"
+  },
+  {
+   "id": "R4",
+   "mgmt_ip": "172.31.250.4",
+   "vendor": "cisco",
+   "os_version": "15.4(2)T4",
+   "provenance": "live",
+   "collected_at": "2027-01-02T00:35:14.093188+06:30",
+   "sections": {
+    "device": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "interfaces": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ospf": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ted": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "rsvp": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "tunnels": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    }
+   },
+   "interfaces": [
+    {
+     "name": "Ethernet0/0",
+     "ip": "10.10.10.29",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/1",
+     "ip": "10.10.10.33",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/2",
+     "ip": "10.10.10.26",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/3",
+     "ip": "10.10.10.37",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/0",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/1",
+     "ip": "172.31.250.4",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/2",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/3",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Loopback1",
+     "ip": "1.1.1.4",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Tunnel401",
+     "ip": "1.1.1.4",
+     "status": "up",
+     "protocol": "up"
+    }
+   ],
+   "ospf_neighbors": [
+    {
+     "neighbor_id": "1.1.1.10",
+     "state": "FULL/",
+     "address": "00:00:38",
+     "interface": "10.10.10.38"
+    },
+    {
+     "neighbor_id": "1.1.1.3",
+     "state": "FULL/",
+     "address": "00:00:38",
+     "interface": "10.10.10.25"
+    },
+    {
+     "neighbor_id": "1.1.1.5",
+     "state": "FULL/",
+     "address": "00:00:38",
+     "interface": "10.10.10.34"
+    },
+    {
+     "neighbor_id": "1.1.1.9",
+     "state": "FULL/",
+     "address": "00:00:32",
+     "interface": "10.10.10.30"
+    }
+   ],
+   "rsvp": [
+    {
+     "interface": "Et0/0",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et0/1",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et0/2",
+     "rsvp": "ena",
+     "allocated": "40M",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et0/3",
+     "rsvp": "ena",
+     "allocated": "20M",
+     "if_max": "100M",
+     "flow_max": "100M"
+    }
+   ],
+   "tunnels": [
+    {
+     "name": "HNA-TE-R4-TO-R1",
+     "destination": "1.1.1.1",
+     "up_if": null,
+     "down_if": "Et0/2",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R1-TO-R4",
+     "destination": "1.1.1.4",
+     "up_if": "Et0/2",
+     "down_if": null,
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R1-TO-R10",
+     "destination": "1.1.1.10",
+     "up_if": "Et0/2",
+     "down_if": "Et0/3",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R10-TO-R1",
+     "destination": "1.1.1.1",
+     "up_if": "Et0/3",
+     "down_if": "Et0/2",
+     "state": "up/up"
+    }
+   ],
+   "tunnel_displayed": "Displayed 1 (of 1) heads, 2 (of 2) midpoints, 1 (of 1) tails"
+  },
+  {
+   "id": "R5",
+   "mgmt_ip": "172.31.250.5",
+   "vendor": "cisco",
+   "os_version": "15.4(2)T4",
+   "provenance": "live",
+   "collected_at": "2027-01-02T00:35:14.093188+06:30",
+   "sections": {
+    "device": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "interfaces": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ospf": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ted": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "rsvp": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "tunnels": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    }
+   },
+   "interfaces": [
+    {
+     "name": "Ethernet0/0",
+     "ip": "10.10.10.34",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/1",
+     "ip": "10.10.10.41",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/2",
+     "ip": "10.10.10.22",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/3",
+     "ip": "10.10.10.45",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/0",
+     "ip": "10.10.10.49",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/1",
+     "ip": "172.31.250.5",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/2",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/3",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Loopback1",
+     "ip": "1.1.1.5",
+     "status": "up",
+     "protocol": "up"
+    }
+   ],
+   "ospf_neighbors": [
+    {
+     "neighbor_id": "1.1.1.9",
+     "state": "FULL/",
+     "address": "00:00:33",
+     "interface": "10.10.10.50"
+    },
+    {
+     "neighbor_id": "1.1.1.8",
+     "state": "FULL/",
+     "address": "00:00:37",
+     "interface": "10.10.10.46"
+    },
+    {
+     "neighbor_id": "1.1.1.3",
+     "state": "FULL/",
+     "address": "00:00:37",
+     "interface": "10.10.10.21"
+    },
+    {
+     "neighbor_id": "1.1.1.7",
+     "state": "FULL/",
+     "address": "00:00:32",
+     "interface": "10.10.10.42"
+    },
+    {
+     "neighbor_id": "1.1.1.4",
+     "state": "FULL/",
+     "address": "00:00:30",
+     "interface": "10.10.10.33"
+    }
+   ],
+   "rsvp": [
+    {
+     "interface": "Et0/0",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et0/1",
+     "rsvp": "ena",
+     "allocated": "20M",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et0/2",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et0/3",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et1/0",
+     "rsvp": "ena",
+     "allocated": "20M",
+     "if_max": "100M",
+     "flow_max": "100M"
+    }
+   ],
+   "tunnels": [
+    {
+     "name": "HNA-TE-R8-TO-R10",
+     "destination": "1.1.1.10",
+     "up_if": "Et0/1",
+     "down_if": "Et1/0",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R10-TO-R8",
+     "destination": "1.1.1.8",
+     "up_if": "Et1/0",
+     "down_if": "Et0/1",
+     "state": "up/up"
+    }
+   ],
+   "tunnel_displayed": "Displayed 0 (of 0) heads, 2 (of 2) midpoints, 0 (of 0) tails"
+  },
+  {
+   "id": "R6",
+   "mgmt_ip": "172.31.250.6",
+   "vendor": "cisco",
+   "os_version": "15.4(2)T4",
+   "provenance": "live",
+   "collected_at": "2027-01-02T00:35:14.093188+06:30",
+   "sections": {
+    "device": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "interfaces": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ospf": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ted": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "rsvp": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "tunnels": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    }
+   },
+   "interfaces": [
+    {
+     "name": "Ethernet0/0",
+     "ip": "10.10.10.53",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/1",
+     "ip": "10.10.10.14",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/2",
+     "ip": "10.10.10.57",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/3",
+     "ip": "10.10.10.6",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/0",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/1",
+     "ip": "172.31.250.6",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/2",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/3",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Loopback1",
+     "ip": "1.1.1.6",
+     "status": "up",
+     "protocol": "up"
+    }
+   ],
+   "ospf_neighbors": [
+    {
+     "neighbor_id": "1.1.1.1",
+     "state": "FULL/",
+     "address": "00:00:34",
+     "interface": "10.10.10.5"
+    },
+    {
+     "neighbor_id": "1.1.1.7",
+     "state": "FULL/",
+     "address": "00:00:37",
+     "interface": "10.10.10.58"
+    },
+    {
+     "neighbor_id": "1.1.1.2",
+     "state": "FULL/",
+     "address": "00:00:39",
+     "interface": "10.10.10.13"
+    },
+    {
+     "neighbor_id": "1.1.1.8",
+     "state": "FULL/",
+     "address": "00:00:35",
+     "interface": "10.10.10.54"
+    }
+   ],
+   "rsvp": [
+    {
+     "interface": "Et0/0",
+     "rsvp": "ena",
+     "allocated": "20M",
+     "if_max": "50M",
+     "flow_max": "50M"
+    },
+    {
+     "interface": "Et0/1",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "50M",
+     "flow_max": "50M"
+    },
+    {
+     "interface": "Et0/2",
+     "rsvp": "ena",
+     "allocated": "20M",
+     "if_max": "50M",
+     "flow_max": "50M"
+    },
+    {
+     "interface": "Et0/3",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "50M",
+     "flow_max": "50M"
+    }
+   ],
+   "tunnels": [
+    {
+     "name": "HNA-TE-R8-TO-R10",
+     "destination": "1.1.1.10",
+     "up_if": "Et0/0",
+     "down_if": "Et0/2",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R10-TO-R8",
+     "destination": "1.1.1.8",
+     "up_if": "Et0/2",
+     "down_if": "Et0/0",
+     "state": "up/up"
+    }
+   ],
+   "tunnel_displayed": "Displayed 0 (of 0) heads, 2 (of 2) midpoints, 0 (of 0) tails"
+  },
+  {
+   "id": "R7",
+   "mgmt_ip": "172.31.250.7",
+   "vendor": "cisco",
+   "os_version": "15.4(2)T4",
+   "provenance": "live",
+   "collected_at": "2027-01-02T00:35:14.093188+06:30",
+   "sections": {
+    "device": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "interfaces": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ospf": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ted": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "rsvp": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "tunnels": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    }
+   },
+   "interfaces": [
+    {
+     "name": "Ethernet0/0",
+     "ip": "10.10.10.42",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/1",
+     "ip": "10.10.10.61",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/2",
+     "ip": "10.10.10.10",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/3",
+     "ip": "10.10.10.58",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/0",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/1",
+     "ip": "172.31.250.7",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/2",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/3",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Loopback1",
+     "ip": "1.1.1.7",
+     "status": "up",
+     "protocol": "up"
+    }
+   ],
+   "ospf_neighbors": [
+    {
+     "neighbor_id": "1.1.1.6",
+     "state": "FULL/",
+     "address": "00:00:32",
+     "interface": "10.10.10.57"
+    },
+    {
+     "neighbor_id": "1.1.1.2",
+     "state": "FULL/",
+     "address": "00:00:30",
+     "interface": "10.10.10.9"
+    },
+    {
+     "neighbor_id": "1.1.1.8",
+     "state": "FULL/",
+     "address": "00:00:33",
+     "interface": "10.10.10.62"
+    },
+    {
+     "neighbor_id": "1.1.1.5",
+     "state": "FULL/",
+     "address": "00:00:32",
+     "interface": "10.10.10.41"
+    }
+   ],
+   "rsvp": [
+    {
+     "interface": "Et0/0",
+     "rsvp": "ena",
+     "allocated": "20M",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et0/1",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "50M",
+     "flow_max": "50M"
+    },
+    {
+     "interface": "Et0/2",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et0/3",
+     "rsvp": "ena",
+     "allocated": "20M",
+     "if_max": "50M",
+     "flow_max": "50M"
+    }
+   ],
+   "tunnels": [
+    {
+     "name": "HNA-TE-R8-TO-R10",
+     "destination": "1.1.1.10",
+     "up_if": "Et0/3",
+     "down_if": "Et0/0",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R10-TO-R8",
+     "destination": "1.1.1.8",
+     "up_if": "Et0/0",
+     "down_if": "Et0/3",
+     "state": "up/up"
+    }
+   ],
+   "tunnel_displayed": "Displayed 0 (of 0) heads, 2 (of 2) midpoints, 0 (of 0) tails"
+  },
+  {
+   "id": "R8",
+   "mgmt_ip": "172.31.250.8",
+   "vendor": "cisco",
+   "os_version": "15.4(2)T4",
+   "provenance": "live",
+   "collected_at": "2027-01-02T00:35:14.093188+06:30",
+   "sections": {
+    "device": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "interfaces": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ospf": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ted": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "rsvp": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "tunnels": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    }
+   },
+   "interfaces": [
+    {
+     "name": "Ethernet0/0",
+     "ip": "10.10.10.54",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/1",
+     "ip": "10.10.10.65",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/2",
+     "ip": "10.10.10.62",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/3",
+     "ip": "10.10.10.46",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/0",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/1",
+     "ip": "172.31.250.8",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/2",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/3",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Loopback1",
+     "ip": "1.1.1.8",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Tunnel810",
+     "ip": "1.1.1.8",
+     "status": "up",
+     "protocol": "up"
+    }
+   ],
+   "ospf_neighbors": [
+    {
+     "neighbor_id": "1.1.1.5",
+     "state": "FULL/",
+     "address": "00:00:31",
+     "interface": "10.10.10.45"
+    },
+    {
+     "neighbor_id": "1.1.1.7",
+     "state": "FULL/",
+     "address": "00:00:34",
+     "interface": "10.10.10.61"
+    },
+    {
+     "neighbor_id": "1.1.1.9",
+     "state": "FULL/",
+     "address": "00:00:33",
+     "interface": "10.10.10.66"
+    },
+    {
+     "neighbor_id": "1.1.1.6",
+     "state": "FULL/",
+     "address": "00:00:33",
+     "interface": "10.10.10.53"
+    }
+   ],
+   "rsvp": [
+    {
+     "interface": "Et0/0",
+     "rsvp": "ena",
+     "allocated": "20M",
+     "if_max": "50M",
+     "flow_max": "50M"
+    },
+    {
+     "interface": "Et0/1",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "50M",
+     "flow_max": "50M"
+    },
+    {
+     "interface": "Et0/2",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "50M",
+     "flow_max": "50M"
+    },
+    {
+     "interface": "Et0/3",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "100M",
+     "flow_max": "100M"
+    }
+   ],
+   "tunnels": [
+    {
+     "name": "HNA-TE-R8-TO-R10",
+     "destination": "1.1.1.10",
+     "up_if": null,
+     "down_if": "Et0/0",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R10-TO-R8",
+     "destination": "1.1.1.8",
+     "up_if": "Et0/0",
+     "down_if": null,
+     "state": "up/up"
+    }
+   ],
+   "tunnel_displayed": "Displayed 1 (of 1) heads, 0 (of 0) midpoints, 1 (of 1) tails"
+  },
+  {
+   "id": "R9",
+   "mgmt_ip": "172.31.250.9",
+   "vendor": "cisco",
+   "os_version": "15.4(2)T4",
+   "provenance": "live",
+   "collected_at": "2027-01-02T00:35:14.093188+06:30",
+   "sections": {
+    "device": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "interfaces": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ospf": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ted": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "rsvp": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "tunnels": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    }
+   },
+   "interfaces": [
+    {
+     "name": "Ethernet0/0",
+     "ip": "10.10.10.66",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/1",
+     "ip": "10.10.10.30",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/2",
+     "ip": "10.10.10.69",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/3",
+     "ip": "10.10.10.50",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/0",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/1",
+     "ip": "172.31.250.9",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/2",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/3",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Loopback1",
+     "ip": "1.1.1.9",
+     "status": "up",
+     "protocol": "up"
+    }
+   ],
+   "ospf_neighbors": [
+    {
+     "neighbor_id": "1.1.1.5",
+     "state": "FULL/",
+     "address": "00:00:32",
+     "interface": "10.10.10.49"
+    },
+    {
+     "neighbor_id": "1.1.1.10",
+     "state": "FULL/",
+     "address": "00:00:34",
+     "interface": "10.10.10.70"
+    },
+    {
+     "neighbor_id": "1.1.1.4",
+     "state": "FULL/",
+     "address": "00:00:37",
+     "interface": "10.10.10.29"
+    },
+    {
+     "neighbor_id": "1.1.1.8",
+     "state": "FULL/",
+     "address": "00:00:39",
+     "interface": "10.10.10.65"
+    }
+   ],
+   "rsvp": [
+    {
+     "interface": "Et0/0",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "50M",
+     "flow_max": "50M"
+    },
+    {
+     "interface": "Et0/1",
+     "rsvp": "ena",
+     "allocated": "0",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et0/2",
+     "rsvp": "ena",
+     "allocated": "20M",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et0/3",
+     "rsvp": "ena",
+     "allocated": "20M",
+     "if_max": "100M",
+     "flow_max": "100M"
+    }
+   ],
+   "tunnels": [
+    {
+     "name": "HNA-TE-R8-TO-R10",
+     "destination": "1.1.1.10",
+     "up_if": "Et0/3",
+     "down_if": "Et0/2",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R10-TO-R8",
+     "destination": "1.1.1.8",
+     "up_if": "Et0/2",
+     "down_if": "Et0/3",
+     "state": "up/up"
+    }
+   ],
+   "tunnel_displayed": "Displayed 0 (of 0) heads, 2 (of 2) midpoints, 0 (of 0) tails"
+  },
+  {
+   "id": "R10",
+   "mgmt_ip": "172.31.250.10",
+   "vendor": "cisco",
+   "os_version": "15.4(2)T4",
+   "provenance": "live",
+   "collected_at": "2027-01-02T00:35:14.093188+06:30",
+   "sections": {
+    "device": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "interfaces": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ospf": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "ted": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "rsvp": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    },
+    "tunnels": {
+     "status": "ok",
+     "collected_at": "2027-01-02T00:35:14.093188+06:30"
+    }
+   },
+   "interfaces": [
+    {
+     "name": "Ethernet0/0",
+     "ip": "10.10.10.38",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/1",
+     "ip": "10.10.10.70",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet0/2",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet0/3",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/0",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/1",
+     "ip": "172.31.250.10",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Ethernet1/2",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Ethernet1/3",
+     "ip": null,
+     "status": "administratively down",
+     "protocol": "down"
+    },
+    {
+     "name": "Loopback1",
+     "ip": "1.1.1.10",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Tunnel101",
+     "ip": "1.1.1.10",
+     "status": "up",
+     "protocol": "up"
+    },
+    {
+     "name": "Tunnel108",
+     "ip": "1.1.1.10",
+     "status": "up",
+     "protocol": "up"
+    }
+   ],
+   "ospf_neighbors": [
+    {
+     "neighbor_id": "1.1.1.9",
+     "state": "FULL/",
+     "address": "00:00:32",
+     "interface": "10.10.10.69"
+    },
+    {
+     "neighbor_id": "1.1.1.4",
+     "state": "FULL/",
+     "address": "00:00:38",
+     "interface": "10.10.10.37"
+    }
+   ],
+   "rsvp": [
+    {
+     "interface": "Et0/0",
+     "rsvp": "ena",
+     "allocated": "20M",
+     "if_max": "100M",
+     "flow_max": "100M"
+    },
+    {
+     "interface": "Et0/1",
+     "rsvp": "ena",
+     "allocated": "20M",
+     "if_max": "100M",
+     "flow_max": "100M"
+    }
+   ],
+   "tunnels": [
+    {
+     "name": "HNA-TE-R10-TO-R1",
+     "destination": "1.1.1.1",
+     "up_if": null,
+     "down_if": "Et0/0",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R10-TO-R8",
+     "destination": "1.1.1.8",
+     "up_if": null,
+     "down_if": "Et0/1",
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R1-TO-R10",
+     "destination": "1.1.1.10",
+     "up_if": "Et0/0",
+     "down_if": null,
+     "state": "up/up"
+    },
+    {
+     "name": "HNA-TE-R8-TO-R10",
+     "destination": "1.1.1.10",
+     "up_if": "Et0/1",
+     "down_if": null,
+     "state": "up/up"
+    }
+   ],
+   "tunnel_displayed": "Displayed 2 (of 2) heads, 0 (of 0) midpoints, 2 (of 2) tails"
+  }
+ ]
+}
