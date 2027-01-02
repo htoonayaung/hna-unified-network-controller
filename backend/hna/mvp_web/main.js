@@ -25,7 +25,7 @@ function lock(){
 $("logout").addEventListener("click",lock);
 $("login-form").addEventListener("submit",async e=>{
  e.preventDefault();const run=++generation;token=$("token").value.trim();$("token").value="";text($("login-error"),"");
- try{const payload=await api("/api/v1/mvp/state");if(run!==generation)return;initialize(payload);$("signin").hidden=true;$("workspace").hidden=false;$("logout").hidden=false;}
+ try{let payload=await api("/api/v1/live/state");if(payload.mode==="UNAVAILABLE")payload=await api("/api/v1/mvp/state");if(run!==generation)return;initialize(payload);$("signin").hidden=true;$("workspace").hidden=false;$("logout").hidden=false;}
  catch(err){if(run!==generation)return;token="";text($("login-error"),err.message);}
 });
 function initialize(payload){
@@ -33,8 +33,8 @@ function initialize(payload){
  text($("m-routers"),data.devices.length);
  text($("m-links"),new Set(data.snapshot.links.map(e=>e.physical_id)).size);
  text($("m-tunnels"),data.tunnels.length);
- text($("fixture-rev"),data.revision);
- text($("inventory-count"),data.devices.length+" devices · synthetic");
+ text($("fixture-rev"),data.mode+" · "+(data.revision||""));document.body.dataset.mode=data.mode;
+ text($("inventory-count"),data.devices.length+" devices · "+data.mode);
  for(const [id,defaultName] of [["src","R1"],["dst","R10"]]){
   const select=$(id);select.replaceChildren();
   for(const d of data.devices){const opt=el("option",d.name);opt.value=d.id;opt.selected=d.name===defaultName;select.append(opt);}
@@ -48,7 +48,7 @@ function initialize(payload){
 }
 $("refresh").addEventListener("click",async()=>{
  const run=++generation;detailGeneration++;planGeneration++;
- try{const payload=await api("/api/v1/mvp/state");if(run===generation)initialize(payload);}
+ try{let payload=await api("/api/v1/live/state");if(payload.mode==="UNAVAILABLE")payload=await api("/api/v1/mvp/state");if(run===generation)initialize(payload);}
  catch(err){if(run===generation)text($("plan-error"),err.message);}
 });
 function renderGraph(){
@@ -89,7 +89,7 @@ async function selectDevice(id){
  selected=id;const run=++detailGeneration;renderGraph();
  $("device-detail").replaceChildren(el("span","DEVICE INSPECTOR","eyebrow"),el("p","Loading "+name(id)+"…"));
  try{
-  const p=await api("/api/v1/mvp/devices/"+encodeURIComponent(id));
+  const p=await api((data.mode==="SYNTHETIC"?"/api/v1/mvp/devices/":"/api/v1/live/devices/")+encodeURIComponent(id));
   if(run!==detailGeneration||!data)return;
   const d=p.device,header=el("div",undefined,"detail-row");
   for(const [k,v] of [["Router",d.name],["Role",d.role],["Platform",d.vendor],["Management",d.management_status],["Tunnel intents",p.tunnels.length]]){
@@ -97,14 +97,14 @@ async function selectDevice(id){
   }
   const links=el("div",undefined,"detail-links");
   for(const edge of p.outgoing_links)links.append(el("span","→ "+name(edge.dst)+" · cost "+edge.metric+" · "+edge.state+" / "+edge.quality+" · "+mbps(edge.unreserved_bps[7]),"chip"+(edge.state!=="up"||edge.quality!=="verified"?" warn":"")));
-  $("device-detail").replaceChildren(el("span","DEVICE INSPECTOR · SYNTHETIC","eyebrow"),header,links);
+  $("device-detail").replaceChildren(el("span","DEVICE INSPECTOR · "+data.mode,"eyebrow"),header,links);
  }catch(err){if(run===detailGeneration)text($("device-detail"),err.message);}
 }
 function renderTables(){
  const rows=$("tunnels");rows.replaceChildren();
  for(const t of data.tunnels){
   const r=el("tr");
-  for(const [v,c] of [[t.id,""],[name(t.headend),""],[name(t.tailend),""],[t.configured_nodes.map(name).join(" → "),"intent"],[t.operational_state,"intent"]])r.append(el("td",v,c));
+  for(const [v,c] of [[t.id,""],[name(t.headend),""],[name(t.tailend),""],[(t.configured_nodes||[]).map(name).join(" → ")||"—","intent"],[t.operational_state,"intent"]])r.append(el("td",v,c));
   rows.append(r);
  }
  const inv=$("inventory");inv.replaceChildren();
@@ -133,11 +133,13 @@ $("plan-form").addEventListener("submit",async e=>{
   const body={src:$("src").value,dst:$("dst").value,bandwidth_bps:bandwidth*1000000,setup_priority:7,holding_priority:7,
               required_nodes:nodeList($("required").value),excluded_nodes:nodeList($("excluded").value),backup_mode:$("backup").value};
   $("calculate").disabled=true;
-  const payload=await api("/api/v1/mvp/preview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const live=data.mode!=="SYNTHETIC";
+  const payload=await api(live?"/api/v1/live/preview":"/api/v1/mvp/preview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   if(run!==planGeneration||!data)return;
-  if(payload.mode!=="SYNTHETIC"||payload.revision!==data.revision)throw new Error("Fixture changed. Refresh before planning.");
+  if(!live&&(payload.mode!=="SYNTHETIC"||payload.revision!==data.revision))throw new Error("Fixture changed. Refresh before planning.");
+  if(live&&payload.mode!=="LIVE")throw new Error("Live CSPF preview refused: "+payload.mode+" (activation disabled)");
   preview=payload.result;renderGraph();
-  const result=$("result");result.replaceChildren(el("span","CANDIDATE RESULT · SYNTHETIC","eyebrow"));
+  const result=$("result");result.replaceChildren(el("span","CANDIDATE RESULT · "+data.mode+" · activation disabled","eyebrow"));
   function route(label,path,status,cls){
    const row=el("div",undefined,"result-route "+cls);
    row.append(el("strong",label+" · "+status));
