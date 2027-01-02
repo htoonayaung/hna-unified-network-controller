@@ -10,12 +10,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from .domain import DomainError, Request, utcnow
 from .planner import compute
+from .qualification_read_model import qualification_observation
 from .mvp_fixture import devices, snapshot, state, REVISION
 
 WEB=Path(__file__).with_name("mvp_web")
 TOKEN_RE=re.compile(r"[A-Za-z0-9_-]{32,128}\Z")
 
-def build_mvp(*, token: str|None=None):
+def build_mvp(*, token: str|None=None, qualification_path: Path|None=None):
     """Explicit local-only access token; no token means all data endpoints denied."""
     if token is not None and not TOKEN_RE.fullmatch(token):
         raise ValueError("HNA_MVP_TOKEN must contain 32–128 URL-safe characters")
@@ -77,6 +78,10 @@ def build_mvp(*, token: str|None=None):
         tunnels=[t for t in payload["tunnels"] if t["headend"]==str(device_id) or t["tailend"]==str(device_id)]
         return {"mode":"SYNTHETIC","device":info,"outgoing_links":links,"tunnels":tunnels}
 
+    @app.get("/api/v1/qualification/observations", dependencies=[Depends(authorize)])
+    def read_qualification():
+        return qualification_observation(qualification_path)
+
     @app.post("/api/v1/mvp/preview",dependencies=[Depends(authorize)])
     def preview(body:Request):
         now=utcnow()
@@ -87,4 +92,6 @@ def build_mvp(*, token: str|None=None):
     return app
 
 def from_environment():
-    return build_mvp(token=os.environ.get("HNA_MVP_TOKEN") or None)
+    evidence_path = os.environ.get("HNA_QUALIFICATION_EVIDENCE")
+    return build_mvp(token=os.environ.get("HNA_MVP_TOKEN") or None,
+                     qualification_path=Path(evidence_path) if evidence_path else None)
