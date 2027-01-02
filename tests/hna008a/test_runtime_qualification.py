@@ -30,6 +30,7 @@ def registry(trust="console_verified", drop=None):
 def cycle(minute=0, **over):
     now = NOW + timedelta(minutes=minute)
     c = {"observed_at": now, "sources": sources(now),
+         "provenance": {"source": "fixture"},
          "tunnels": list(DESIGN_INTENTS),
          "retention": {"cycles_stored": 3, "retention_limit": 1440,
                        "db_bytes": 1024}}
@@ -77,6 +78,57 @@ class Qualification(unittest.TestCase):
                         design_intents=DESIGN_INTENTS,
                         live_runtime_available=True)
         self.assertEqual(r["verdict"], "FAIL")
+
+    def test_missing_retention_evidence_fails(self):
+        live = {"provenance": {"source": "live"}}
+        for over in ({"retention": None}, {"retention": {}},
+                     {"retention": {"cycles_stored": 3}},
+                     {"retention": {"cycles_stored": 3, "retention_limit": 0,
+                                    "db_bytes": 1}}):
+            r = qualify_run([cycle(i, **live, **over) for i in range(3)],
+                            registry(), design_intents=DESIGN_INTENTS,
+                            live_runtime_available=True)
+            self.assertEqual(r["verdict"], "FAIL", over)
+            self.assertFalse(any(c["healthy"] for c in r["cycles"]), over)
+            self.assertTrue(any("retention" in f
+                                for f in r["cycles"][0]["findings"]), over)
+        cyc = cycle(0, **live); del cyc["retention"]
+        r = qualify_run([cyc, cycle(1, **live), cycle(2, **live)], registry(),
+                        design_intents=DESIGN_INTENTS,
+                        live_runtime_available=True)
+        self.assertEqual(r["verdict"], "FAIL")
+
+    def test_missing_design_intents_and_empty_tunnels_fail(self):
+        live = {"provenance": {"source": "live"}}
+        for kw in ({}, {"design_intents": None}, {"design_intents": []}):
+            r = qualify_run([cycle(i, **live) for i in range(3)], registry(),
+                            live_runtime_available=True, **kw)
+            self.assertEqual(r["verdict"], "FAIL", kw)
+            self.assertFalse(any(c["healthy"] for c in r["cycles"]), kw)
+        r = qualify_run([cycle(i, tunnels=[], **live) for i in range(3)],
+                        registry(), design_intents=DESIGN_INTENTS,
+                        live_runtime_available=True)
+        self.assertEqual(r["verdict"], "FAIL")
+        self.assertFalse(any(c["healthy"] for c in r["cycles"]))
+
+    def test_fixture_provenance_cannot_pass_live_gate(self):
+        for prov in ({"source": "fixture"}, {"source": "synthetic"}, {}, None):
+            r = qualify_run([cycle(i, provenance=prov) for i in range(3)],
+                            registry(), design_intents=DESIGN_INTENTS,
+                            live_runtime_available=True)
+            self.assertEqual(r["verdict"], "FAIL", prov)
+            self.assertFalse(any(c["healthy"] for c in r["cycles"]), prov)
+        cyc = cycle(0); del cyc["provenance"]
+        r = qualify_run([cyc, cycle(1), cycle(2)], registry(),
+                        design_intents=DESIGN_INTENTS,
+                        live_runtime_available=True)
+        self.assertEqual(r["verdict"], "FAIL")
+        # Same cycles with source=live do pass the (offline-evaluated) live gate.
+        r = qualify_run([cycle(i, provenance={"source": "live"})
+                         for i in range(3)], registry(),
+                        design_intents=DESIGN_INTENTS,
+                        live_runtime_available=True)
+        self.assertEqual(r["verdict"], "PASS", r["cycles"][0]["findings"])
 
 
 if __name__ == "__main__":
