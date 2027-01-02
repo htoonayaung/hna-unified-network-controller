@@ -1,12 +1,25 @@
 import os, sys, threading, time, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "backend"))
-from hna.polling import Poller, SshUnavailable, parse_section, reconcile_tunnels, is_allowed
+from hna.polling import Poller, SshUnavailable, IncompleteOutput, parse_section, reconcile_tunnels, is_allowed
+
+def _ted_link(nbr, local, remote):
+    bw = "\n".join(f"\tbw[{i}]: 0 100000 0" for i in range(8))
+    return (f"      link[0]: Point-to-Point, Nbr IGP Id: {nbr}, nbr_node_id:2, gen:1\n"
+            f"\t  frag_id 1, Intf Address:{local}, Nbr Intf Address:{remote}\n"
+            f"\t  TE metric:10, IGP metric:10, attribute flags:0x0\n"
+            f"\t  physical_bw: 100000 (kbps), max_reservable_bw_global: 100000 (kbps)\n{bw}\n")
+# Valid directional TED contract: reciprocal resolved links, complete bw[0..7].
+VALID_TED = ("My_System_id: 1.1.1.1 (ospf 1  area 0)\n"
+             "IGP Id: 1.1.1.1, MPLS TE Id:1.1.1.1 Router Node  (ospf 1  area 0)\n"
+             + _ted_link("1.1.1.2", "10.10.10.1", "10.10.10.2")
+             + "IGP Id: 1.1.1.2, MPLS TE Id:1.1.1.2 Router Node  (ospf 1  area 0)\n"
+             + _ted_link("1.1.1.1", "10.10.10.2", "10.10.10.1"))
 
 RAW = {
  "show version": "Cisco IOS Software, Version 15.4(2)T4\nR1 uptime is 1 day",
  "show ip interface brief": "Interface IP-Address OK? Method Status Protocol\nEthernet0/0 10.10.10.1 YES manual up up",
  "show ip ospf neighbor": "Neighbor ID Pri State Dead Time Address Interface\n1.1.1.2 0 FULL/ - 00:00:39 10.10.10.2 Ethernet0/0",
- "show mpls traffic-eng topology": "Node 1: 1.1.1.1\n10.10.10.1 -> 10.10.10.2",
+ "show mpls traffic-eng topology": VALID_TED,
  "show ip rsvp interface": "Interface RSVP Allocated Max Flow\nEt0/0 ena 40M 100M 100M",
  "show mpls traffic-eng tunnels brief": "HNA-TE-R1-TO-R4 1.1.1.4 - Et0/0 up/up\nDisplayed 1 heads, 0 midpoints, 0 tails",
 }
@@ -71,6 +84,20 @@ class TestPolling(unittest.TestCase):
             {"name": "HNA-TE-R10-TO-R8", "down_if": "Et0/1"}]}}}}]
         r = reconcile_tunnels(snap, ["HNA-TE-R1-TO-R4"])
         self.assertEqual(r["extra"], ["HNA-TE-R10-TO-R8"]); self.assertEqual(r["missing"], [])
+    def test_ted_positive_directional_contract(self):
+        ted = parse_section("ted", VALID_TED)
+        self.assertEqual((ted["node_count"], ted["directed_link_count"], ted["physical_link_count"]), (2, 2, 1))
+    def test_ted_legacy_fixture_rejected(self):
+        # Pre-directional invented format is invalid, must never be healthy.
+        with self.assertRaises(IncompleteOutput):
+            parse_section("ted", "Node 1: 1.1.1.1\n10.10.10.1 -> 10.10.10.2")
+    def test_ted_truncated_bw_rejected(self):
+        with self.assertRaises(IncompleteOutput):
+            parse_section("ted", VALID_TED.replace("\tbw[7]: 0 100000 0\n", "", 1))
+    def test_ted_unresolved_reverse_rejected(self):
+        one_way = VALID_TED.split("IGP Id: 1.1.1.2")[0]
+        with self.assertRaises(IncompleteOutput):
+            parse_section("ted", one_way)
     def test_empty_ospf_is_ok(self):
         self.assertEqual(parse_section("ospf", "Neighbor ID Pri State"), [])
 if __name__ == "__main__":
