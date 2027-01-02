@@ -25,7 +25,7 @@ function lock(){
 $("logout").addEventListener("click",lock);
 $("login-form").addEventListener("submit",async e=>{
  e.preventDefault();const run=++generation;token=$("token").value.trim();$("token").value="";text($("login-error"),"");
- try{let payload=await api("/api/v1/live/state");if(payload.mode==="UNAVAILABLE")payload=await api("/api/v1/mvp/state");if(run!==generation)return;initialize(payload);$("signin").hidden=true;$("workspace").hidden=false;$("logout").hidden=false;}
+ try{let payload=await api("/api/v1/live/state");if(payload.mode==="UNAVAILABLE"&&payload.source!=="none")payload=await api("/api/v1/mvp/state");if(run!==generation)return;initialize(payload);$("signin").hidden=true;$("workspace").hidden=false;$("logout").hidden=false;}
  catch(err){if(run!==generation)return;token="";text($("login-error"),err.message);}
 });
 function initialize(payload){
@@ -42,13 +42,13 @@ function initialize(payload){
  $("result").replaceChildren(el("p","Preview uses the server's CSPF engine. No reservation or router changes.","sub"));
  $("device-detail").replaceChildren(el("span","DEVICE INSPECTOR","eyebrow"),el("p","Select a router to inspect outgoing links and configured tunnel intent."));
  text($("link-info"),"Select a router or link to inspect.");
- text($("plan-error"),"");$("calculate").disabled=false;
+ text($("plan-error"),"");$("calculate").disabled=data.mode==="UNAVAILABLE"||data.mode==="STALE";
  renderGraph();renderTables();
  $("notes").replaceChildren(...data.notes.map(n=>el("div",n)));
 }
 $("refresh").addEventListener("click",async()=>{
  const run=++generation;detailGeneration++;planGeneration++;
- try{let payload=await api("/api/v1/live/state");if(payload.mode==="UNAVAILABLE")payload=await api("/api/v1/mvp/state");if(run===generation)initialize(payload);}
+ try{let payload=await api("/api/v1/live/state");if(payload.mode==="UNAVAILABLE"&&payload.source!=="none")payload=await api("/api/v1/mvp/state");if(run===generation)initialize(payload);}
  catch(err){if(run===generation)text($("plan-error"),err.message);}
 });
 function renderGraph(){
@@ -122,7 +122,7 @@ function clearPreview(){
  planGeneration++;preview=null;
  if(data)renderGraph();
  $("result").replaceChildren(el("p","Preview uses the server's CSPF engine. No reservation or router changes.","sub"));
- text($("plan-error"),"");$("calculate").disabled=false;
+ text($("plan-error"),"");$("calculate").disabled=data.mode==="UNAVAILABLE"||data.mode==="STALE";
 }
 $("plan-form").addEventListener("input",clearPreview);
 $("plan-form").addEventListener("submit",async e=>{

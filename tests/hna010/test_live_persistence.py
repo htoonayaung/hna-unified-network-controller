@@ -1,4 +1,4 @@
-import copy, sys, unittest
+import copy, sys, unittest, os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
@@ -11,8 +11,15 @@ from hna.observation_contract import ContractError
 TOKEN = "t" * 40
 
 def store():
-    s = LiveObservationStore(sa.create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=sa.StaticPool))
-    s.create_all()
+    url = os.environ.get("HNA_TEST_POSTGRES_URL")
+    if url:
+        from hna.persistence.live_observations import live_observation
+        s = LiveObservationStore.from_url(url)
+        with s.engine.begin() as conn:
+            conn.execute(sa.delete(live_observation))
+    else:
+        s = LiveObservationStore(sa.create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=sa.StaticPool))
+        s.create_all()
     return s
 
 class TestPersistence(unittest.TestCase):
@@ -29,6 +36,8 @@ class TestPersistence(unittest.TestCase):
         self.assertEqual(s.latest_state(now=NOW + timedelta(seconds=600))["mode"], "STALE")
         # recovery: newer snapshot -> LIVE again
         s2 = snap(10); s2["collected_at"] = (NOW + timedelta(seconds=590)).isoformat()
+        for device in s2["devices"]:
+            device["sections"]["ted"]["data"]["observed_at"] = s2["collected_at"]
         s.ingest(s2, now=NOW + timedelta(seconds=600))
         self.assertEqual(s.latest_state(now=NOW + timedelta(seconds=600))["mode"], "LIVE")
 
@@ -43,6 +52,8 @@ class TestPersistence(unittest.TestCase):
         with self.assertRaises(ContractError): s.ingest(bad, now=NOW)
         bad2 = snap(30); bad2["devices"] = bad2["devices"][:5]
         with self.assertRaises(ContractError): s.ingest(bad2, now=NOW)
+        broken = snap(30); del broken["devices"][0]["sections"]["ted"]
+        with self.assertRaises(ContractError): s.ingest(broken, now=NOW)
         self.assertEqual(s.count(), 0)
 
     def test_api_auth_and_views(self):
@@ -62,7 +73,7 @@ class TestPersistence(unittest.TestCase):
         self.assertEqual(r.json()["source"], "persisted_observation")
         self.assertEqual(len(c.get("/api/v1/observations/topology", headers=h).json()["devices"]), 10)
         self.assertEqual(len(c.get("/api/v1/observations/tunnels", headers=h).json()["tunnels"]), 6)
-        self.assertIn("links", c.get("/api/v1/observations/links", headers=h).json())
+        self.assertEqual(len(c.get("/api/v1/observations/links", headers=h).json()["links"]), 36)
         self.assertEqual(c.get("/api/v1/live/state", headers=h).json()["source"],
                          "persisted_observation")
 

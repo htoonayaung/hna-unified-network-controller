@@ -12,6 +12,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import JSONB
 from ..observation_contract import validate_snapshot, ContractError
 from ..live_state import live_state_from_snapshot
+from ..trust_gate import validate_ted_sources
 
 metadata = sa.MetaData()
 live_observation = sa.Table(
@@ -50,6 +51,13 @@ class LiveObservationStore:
             str(snap["collected_at"]).replace("Z", "+00:00"))
         if collected.tzinfo is None:
             collected = collected.replace(tzinfo=timezone.utc)
+        if normalized["mode"] in ("LIVE", "STALE"):
+            sources = {d["id"]: d["sections"].get("ted", {}).get("data") for d in snap["devices"]}
+            if len(sources) != 10 or any(not isinstance(ted, dict) for ted in sources.values()):
+                raise ContractError("missing normalized TED sources")
+            report = validate_ted_sources(sources, now=collected, expected_nodes=10, expected_directed=36)
+            if not report["cspf_ready"] or report["physical_link_count"] != 18:
+                raise ContractError("TED validation failed")
         digest = _digest(snap)
         with self.engine.begin() as conn:
             exists = conn.execute(sa.select(live_observation.c.id).where(

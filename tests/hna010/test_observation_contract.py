@@ -1,4 +1,5 @@
-import copy, sys, unittest
+import copy, sys, unittest, json
+from hna.ted_parser import parse_ted
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
@@ -18,7 +19,10 @@ def snap(age_s=30):
                 tunnels.append({"name": f"HNA-TE-R{i}-TO-R4",
                                 "down_if": "Tunnel2",
                                 "destination": "1.1.1.4", "state": "up/up"})
+        fixture = Path(__file__).parents[1] / "hna007c2" / "fixtures" / f"r{i}_ted.json"
+        ted = parse_ted(json.loads(fixture.read_text())["ted"], observed_at=(NOW - timedelta(seconds=age_s)).isoformat())
         devices.append({"id": f"R{i}", "sections": {
+            "ted": {"status": "ok", "data": ted},
             "device": {"status": "ok"},
             "tunnels": {"status": "ok", "data": {"tunnels": tunnels}}}})
     return {"provenance": "live", "healthy": True,

@@ -120,7 +120,11 @@ def build_mvp(*, token: str|None=None, live_snapshot_path: str|None=None, trust_
 
     @app.post("/api/v1/live/preview",dependencies=[Depends(authorize)])
     def live_preview(body:dict):
-        from .live_state import live_cspf_preview
+        from .live_state import live_cspf_preview, live_cspf_preview_from_snapshot
+        if observation_store is not None:
+            return live_cspf_preview_from_snapshot(observation_store.latest_snapshot(), trust_registry,
+                src=str(body.get("src","")), dst=str(body.get("dst","")),
+                bandwidth_bps=int(body.get("bandwidth_bps",0)))
         return live_cspf_preview(live_snapshot_path, trust_registry,
             src=str(body.get("src","")), dst=str(body.get("dst","")),
             bandwidth_bps=int(body.get("bandwidth_bps",0)))
@@ -146,7 +150,12 @@ def from_environment():
         from .trust_gate import load_registry
         registry=load_registry(reg_path)
     evidence_path = os.environ.get("HNA_QUALIFICATION_EVIDENCE")
+    store = None
+    if os.environ.get("HNA_LIVE_PERSISTENCE") == "true":
+        from .persistence.live_observations import LiveObservationStore
+        store = LiveObservationStore.from_url(os.environ["HNA_DATABASE_URL"])
     return build_mvp(token=os.environ.get("HNA_MVP_TOKEN") or None,
         live_snapshot_path=os.environ.get("HNA_LIVE_SNAPSHOT") or None,
         trust_registry=registry,
-        qualification_path=Path(evidence_path) if evidence_path else None)
+        qualification_path=Path(evidence_path) if evidence_path else None,
+        observation_store=store)
