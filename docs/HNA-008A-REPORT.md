@@ -2,6 +2,24 @@
 
 Base: PR #22 `0296aa46`, gate fixes `d422d143`.
 
+## Live rerun 2027-01-02 (owner: lab nodes started, 11:19 Yangon)
+**Verdict: PASS — 3 consecutive healthy live cycles** — evidence
+`contracts/live_evidence_2027-01-02.json`, log
+`contracts/live_driver_2027-01-02.log` (sanitized, no credential).
+- Cycles 04:54/04:55/04:56 UTC, 60s start-to-start, each ok=10/10
+  failed=0, duration ~20s, healthy=True, trust_gate=console_verified,
+  trust checks match 10/10, all 6 sections ok on R1–R10.
+- TED each cycle: 10 nodes, 36 directed / 18 physical, reverse pairing
+  validated, findings=[].
+- Tunnels: 6 observed = 6 design intents (incl. Tunnel108 R10→R8),
+  missing=[], extra=[] — zero unexpected reconciliation findings.
+- Retention: cycles_stored 1→2→3, limit 1440, db_bytes
+  393216→761856→1130496; VM106 disk 19G, 8.6G used, 9.1G avail (49%).
+- Provenance source=live each cycle; qualify_run PASS, best=3.
+- CSPF: existing adapter/engine reuse prepared only, no activation.
+- Browser smoke still pending (Docker stack not running on VM106);
+  Nora independent QA pending. No merge/config/production.
+
 ## Live attempt 2027-01-02 (owner confirmed Lab back 11:08 Yangon)
 **Verdict: BLOCKED_LAB_NODES_NOT_STARTED** — evidence
 `contracts/live_attempt_2027-01-02.json`.
@@ -42,8 +60,8 @@ Base: PR #22 `0296aa46`, gate fixes `d422d143`.
 - Regression `tests/hna007c2` — 22/22 OK.
 
 ## Blocked / pending owner
-1. 3 live polling cycles — BLOCKED_LAB_NODES_NOT_STARTED (above).
-2. Live retention/disk: VM106 disk recorded; cycle retention pending cycles.
+1. 3 live polling cycles — PASS (rerun above).
+2. Live retention/disk — recorded above.
 3. Browser runtime smoke — pending (Docker stack not running on VM106).
 4. Nora independent QA pending. No merge, no live CSPF activation,
    no router config, no production/NOC access.
