@@ -1,0 +1,416 @@
+{
+ "schema": "hna.008a.live_evidence/1",
+ "provenance": "live",
+ "environment": "VM106 hnacontroller + PNETLab R1-R10 (172.31.250.1-10), read-only allowlist",
+ "collected_at": "2027-01-02T04:56:12.116696+00:00",
+ "trust_checks_match": {
+  "172.31.250.1": true,
+  "172.31.250.2": true,
+  "172.31.250.3": true,
+  "172.31.250.4": true,
+  "172.31.250.5": true,
+  "172.31.250.6": true,
+  "172.31.250.7": true,
+  "172.31.250.8": true,
+  "172.31.250.9": true,
+  "172.31.250.10": true
+ },
+ "design_intents": [
+  "HNA-TE-R1-TO-R4",
+  "HNA-TE-R4-TO-R1",
+  "HNA-TE-R1-TO-R10",
+  "HNA-TE-R10-TO-R1",
+  "HNA-TE-R8-TO-R10",
+  "HNA-TE-R10-TO-R8"
+ ],
+ "metrics": [
+  {
+   "ts": "2027-01-02T04:54:11.940101+00:00",
+   "duration_s": 19.9,
+   "ok": 10,
+   "failed": 0,
+   "skipped_backoff": [],
+   "cpu_s": 0.203,
+   "rss_mb": 25.9,
+   "db_bytes": 20480,
+   "healthy": true,
+   "ted_summary": {
+    "source_device": "R1",
+    "node_count": 10,
+    "directed_link_count": 36,
+    "physical_link_count": 18
+   },
+   "sections": {
+    "R1": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R2": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R3": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R4": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R5": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R6": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R7": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R8": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R9": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R10": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    }
+   },
+   "reconcile": {
+    "observed_heads": [
+     "HNA-TE-R1-TO-R10",
+     "HNA-TE-R1-TO-R4",
+     "HNA-TE-R10-TO-R1",
+     "HNA-TE-R10-TO-R8",
+     "HNA-TE-R4-TO-R1",
+     "HNA-TE-R8-TO-R10"
+    ],
+    "observed_count": 6,
+    "design_intent_count": 6,
+    "missing": [],
+    "extra": []
+   },
+   "observations_stored": 60
+  },
+  {
+   "ts": "2027-01-02T04:55:12.996581+00:00",
+   "duration_s": 20.96,
+   "ok": 10,
+   "failed": 0,
+   "skipped_backoff": [],
+   "cpu_s": 0.202,
+   "rss_mb": 27.6,
+   "db_bytes": 393216,
+   "healthy": true,
+   "ted_summary": {
+    "source_device": "R1",
+    "node_count": 10,
+    "directed_link_count": 36,
+    "physical_link_count": 18
+   },
+   "sections": {
+    "R1": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R2": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R3": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R4": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R5": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R6": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R7": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R8": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R9": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R10": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    }
+   },
+   "reconcile": {
+    "observed_heads": [
+     "HNA-TE-R1-TO-R10",
+     "HNA-TE-R1-TO-R4",
+     "HNA-TE-R10-TO-R1",
+     "HNA-TE-R10-TO-R8",
+     "HNA-TE-R4-TO-R1",
+     "HNA-TE-R8-TO-R10"
+    ],
+    "observed_count": 6,
+    "design_intent_count": 6,
+    "missing": [],
+    "extra": []
+   },
+   "observations_stored": 120
+  },
+  {
+   "ts": "2027-01-02T04:56:12.090927+00:00",
+   "duration_s": 20.05,
+   "ok": 10,
+   "failed": 0,
+   "skipped_backoff": [],
+   "cpu_s": 0.207,
+   "rss_mb": 28.8,
+   "db_bytes": 761856,
+   "healthy": true,
+   "ted_summary": {
+    "source_device": "R1",
+    "node_count": 10,
+    "directed_link_count": 36,
+    "physical_link_count": 18
+   },
+   "sections": {
+    "R1": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R2": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R3": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R4": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R5": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R6": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R7": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R8": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R9": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    },
+    "R10": {
+     "device": "ok",
+     "interfaces": "ok",
+     "ospf": "ok",
+     "ted": "ok",
+     "rsvp": "ok",
+     "tunnels": "ok"
+    }
+   },
+   "reconcile": {
+    "observed_heads": [
+     "HNA-TE-R1-TO-R10",
+     "HNA-TE-R1-TO-R4",
+     "HNA-TE-R10-TO-R1",
+     "HNA-TE-R10-TO-R8",
+     "HNA-TE-R4-TO-R1",
+     "HNA-TE-R8-TO-R10"
+    ],
+    "observed_count": 6,
+    "design_intent_count": 6,
+    "missing": [],
+    "extra": []
+   },
+   "observations_stored": 180
+  }
+ ],
+ "verdict": "PASS",
+ "best_consecutive_healthy": 3,
+ "cycles": [
+  {
+   "healthy": true,
+   "findings": [],
+   "trusted_devices": 10,
+   "directed_link_count": 36,
+   "physical_link_count": 18,
+   "node_count": 10,
+   "tunnel_count": 6,
+   "retention": {
+    "cycles_stored": 1,
+    "retention_limit": 1440,
+    "db_bytes": 393216
+   }
+  },
+  {
+   "healthy": true,
+   "findings": [],
+   "trusted_devices": 10,
+   "directed_link_count": 36,
+   "physical_link_count": 18,
+   "node_count": 10,
+   "tunnel_count": 6,
+   "retention": {
+    "cycles_stored": 2,
+    "retention_limit": 1440,
+    "db_bytes": 761856
+   }
+  },
+  {
+   "healthy": true,
+   "findings": [],
+   "trusted_devices": 10,
+   "directed_link_count": 36,
+   "physical_link_count": 18,
+   "node_count": 10,
+   "tunnel_count": 6,
+   "retention": {
+    "cycles_stored": 3,
+    "retention_limit": 1440,
+    "db_bytes": 1130496
+   }
+  }
+ ]
+}
