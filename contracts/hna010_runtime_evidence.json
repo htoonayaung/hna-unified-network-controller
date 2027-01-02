@@ -1,0 +1,36 @@
+{
+ "schema": "hna.010.runtime_evidence/1",
+ "baseline": "e658c3e3d68acd43f91ca3d3ec56991fb0b748cc",
+ "environment": "VM106 + PNETLab R1-R10 read-only 60s poll",
+ "steps": [
+  {
+   "step": "LIVE",
+   "mode": "LIVE",
+   "ui_mode": "LIVE",
+   "age_s": 7,
+   "devices": 10,
+   "ted": {
+    "nodes": 10,
+    "directed": 36,
+    "physical": 18,
+    "source_device": "R1"
+   },
+   "tunnels_up": 6
+  },
+  {
+   "step": "INTERRUPTION_STALE",
+   "mode": "STALE",
+   "ui_mode": "STALE",
+   "age_s": 600
+  },
+  {
+   "step": "RECOVERY",
+   "mode": "LIVE",
+   "ui_mode": "LIVE",
+   "age_s": 1,
+   "devices": 10,
+   "tunnels_up": 6
+  }
+ ],
+ "verdict": "PASS"
+}
