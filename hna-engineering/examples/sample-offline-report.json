@@ -1,0 +1,18 @@
+{
+  "batch": "DEMO-001",
+  "role": "Luna",
+  "qualification": "example only: read-only TED qualification",
+  "environment": "illustrative fixture; not actual HNA evidence",
+  "candidate_sha": "0000000000000000000000000000000000000000",
+  "verdict": "OFFLINE_CANDIDATE",
+  "live_required": true,
+  "independent_required": true,
+  "checks": [
+    {"id":"FIXTURE-1","required":true,"mode":"fixture","status":"PASS","command":"example test command (illustration only)","exit_code":0,"evidence":"example fixture log (not actual evidence)"},
+    {"id":"LIVE-1","required":true,"mode":"runtime","status":"BLOCKED","reason":"example: VM offline"},
+    {"id":"UI-1","required":true,"mode":"browser","status":"NOT_RUN","reason":"example: browser not yet available"}
+  ],
+  "independent_review":{"status":"NOT_RUN","reason":"example: candidate not independently executed"},
+  "findings":[],
+  "actions":{"production_access":"NO","router_config_changes":"NO","merge":"NO","deploy":"NO","live_cspf_activation":"NO"}
+}
