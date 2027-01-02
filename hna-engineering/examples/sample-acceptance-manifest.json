@@ -1,0 +1,38 @@
+{
+  "schema": "hna.acceptance/1.1",
+  "manifest_id": "DEMO-008-v1",
+  "batch": "DEMO-008",
+  "qualification": "illustrative HNA live qualification \u2014 not actual approval",
+  "profile": "hna-live-qualification",
+  "approval_ref": "DEMO_ONLY_NOT_APPROVED",
+  "example_only": true,
+  "candidate_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "reporter": "Luna",
+  "independent_reviewer": "Nora",
+  "required_checks": [
+    {
+      "id": "OFFLINE-REG",
+      "mode": "fixture",
+      "environment": "demo-fixture",
+      "criterion": "Offline regression checks on exact candidate"
+    },
+    {
+      "id": "LIVE-CYCLES",
+      "mode": "runtime",
+      "environment": "demo-VM106",
+      "criterion": "Latest 3 fresh unique authenticated consecutive cycles, no stale/replay, complete TED and tunnel reconciliation"
+    },
+    {
+      "id": "LIVE-RETENTION",
+      "mode": "runtime",
+      "environment": "demo-VM106",
+      "criterion": "Measured retention and disk headroom within separately agreed bounds"
+    },
+    {
+      "id": "UI-SMOKE",
+      "mode": "browser",
+      "environment": "demo-browser",
+      "criterion": "Actual browser interaction/API agreement with live data and read-only guards"
+    }
+  ]
+}

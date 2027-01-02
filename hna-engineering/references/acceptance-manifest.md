@@ -1,0 +1,21 @@
+# Manifest-first report acceptance, v1.1
+## Trust boundary (important)
+The report is written by the reporting agent and is untrusted input. The lead and owner define the requirements separately; the lead freezes a concrete manifest for an exact candidate SHA and obtains owner/release-process approval. Give Nora the approved SHA256 via an independently controlled channel (e.g., owner handover or verified protected approval record), not from Luna's report, a SHA file delivered by Luna, or an unreviewed branch. If the digest or approval is missing, acceptance is BLOCKED. Do not recompute the approved digest from arbitrary supplied manifest bytes. Updating any manifest byte, check, candidate SHA or scope needs a new approved digest. Never approve a manifest solely because its hash matches a reporter-generated hash.
+ 
+The validator cannot authenticate the person issuing approval, the reviewer identity, device/VM access, command execution, file existence, timestamps, actual operational state, evidence provenance, or hidden actions. It checks shape and consistency against the independently trusted policy bytes only. Review real logs and reproduce required tests independently. It is not a security boundary against an agent controlling both policy/digest and report. Enforce independent policy control outside this script; protect approval records. Never auto-deploy or merge based on exit code or a report PASS.
+
+## Protocol
+1. Lead assigns task ID, named acceptance scope and requirement IDs before implementation, with failure scenarios. Freeze manifest for exact candidate at review; owner or approved authority approves scope and pin. Choose profile:
+   - offline-qualification: static and fixture checks only; a consistent PASS claim is offline only.
+   - hna-live-qualification: requires runtime AND browser checks in addition to any fixture/static checks, and independent executed review. The sample lists live cycles, retention and browser. Actual HNA-008 criteria must name real cases and agreed thresholds with owner. No default approval.
+2. Use sample manifest structure, change manifest_id/batch/qualification/profile/candidate_sha/reporter/reviewer, required check IDs + mode + environment + criterion. Set example_only=false only for an actually approved real manifest; approval_ref must cite the real independent approval record. Do not copy fake SHA or demo criteria directly. The live profile schema requires at least runtime and browser IDs but does not ensure every product-specific requirement is included: owner/lead review must enforce that.
+3. Reporter records exactly those check IDs, each with SHA, mode, environment, status and command/exit/evidence for execution or explicit blocker reason. Do not submit acceptance flags. Include independent review matching exact candidate with executed method, command, code and evidence. An independently executed review may still fail; never fabricate PASS.
+4. Nora independently obtains candidate SHA and trusted manifest hash and executes:
+
+    python3 hna-engineering/tools/check_report.py report.json --manifest approved-manifest.json --manifest-sha256 "$APPROVED_DIGEST"
+
+Use --require-pass only on a separately trusted real qualification pin for a machine consistency gate. Exit 0 = internally valid report by default, even if BLOCKED. Exit 1 = invalid report/manifest or missing input. Exit 2 = valid but not a non-example PASS claim when --require-pass is used. CLI usage errors also exit 2. Read gate label/profile and candidate SHA; never interpret default exit 0 as acceptance. Example manifest always DEMO_ONLY.
+5. Inspect exact evidence references and actual collected artifacts, verify raw commands and outputs, reproduce independent regression, inspect findings resolution/guarded actions through appropriate trusted records. Only lead recommends acceptance; owner must separately authorize merge/deploy/live CSPF or router changes. This pack does not grant it.
+
+## HNA-008 handover
+Do not mint a real manifest now from the historical PR23 SHA or activate polling based on this document. Refresh actual integration candidate, confirm VMs restored and explicit scoped runtime permission, resolve prior static findings, and agree disk thresholds before approving the real manifest. All existing read-only lab and no-production/write rules remain in effect.
