@@ -29,12 +29,14 @@ def load_snapshot(path):
         return None
 
 def live_state(path, *, now=None, stale_after_s=180):
+    return live_state_from_snapshot(load_snapshot(path), now=now, stale_after_s=stale_after_s)
+
+def live_state_from_snapshot(snap, *, now=None, stale_after_s=180):
     now = now or datetime.now(timezone.utc)
-    snap = load_snapshot(path)
-    if snap is None:
+    if snap is None or snap.get("provenance") != "live":
         return {"mode": "UNAVAILABLE", "operational": False,
                 "cspf_activation": "disabled", "devices": [], "links": [],
-                "tunnels": [], "notes": ["No validated live snapshot available."]}
+                "tunnels": [], "snapshot": {"links": []}, "notes": ["No validated live snapshot available."]}
     collected = _dt(snap.get("collected_at"))
     age = (now - collected).total_seconds() if collected else None
     stale = age is None or age > stale_after_s or not snap.get("healthy")
@@ -77,11 +79,14 @@ def live_state(path, *, now=None, stale_after_s=180):
 def live_cspf_preview(path, registry, *, src, dst, bandwidth_bps, now=None):
     """Existing engine via cspf_adapter on normalized live TED.
     Refuses stale/unavailable; never activates/reserves anything."""
-    st = live_state(path, now=now)
+    return live_cspf_preview_from_snapshot(load_snapshot(path), registry, src=src,
+                                           dst=dst, bandwidth_bps=bandwidth_bps, now=now)
+
+def live_cspf_preview_from_snapshot(snap, registry, *, src, dst, bandwidth_bps, now=None):
+    st = live_state_from_snapshot(snap, now=now)
     if st["mode"] != "LIVE":
         return {"mode": st["mode"], "status": "REFUSED_NOT_LIVE",
                 "cspf_activation": "disabled", "result": None}
-    snap = load_snapshot(path)
     sources = {d["id"]: d["sections"]["ted"]["data"] for d in snap["devices"]
                if (d["sections"].get("ted") or {}).get("status") == "ok"}
     from .cspf_adapter import plan_on_ted
