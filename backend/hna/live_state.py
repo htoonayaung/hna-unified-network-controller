@@ -29,9 +29,11 @@ def load_snapshot(path):
         return None
 
 def live_state(path, *, now=None, stale_after_s=180):
+    return live_state_from_snapshot(load_snapshot(path), now=now, stale_after_s=stale_after_s)
+
+def live_state_from_snapshot(snap, *, now=None, stale_after_s=180):
     now = now or datetime.now(timezone.utc)
-    snap = load_snapshot(path)
-    if snap is None:
+    if snap is None or snap.get("provenance") != "live":
         return {"mode": "UNAVAILABLE", "operational": False,
                 "cspf_activation": "disabled", "devices": [], "links": [],
                 "tunnels": [], "notes": ["No validated live snapshot available."]}

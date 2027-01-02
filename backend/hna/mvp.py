@@ -16,7 +16,7 @@ from .mvp_fixture import devices, snapshot, state, REVISION
 WEB=Path(__file__).with_name("mvp_web")
 TOKEN_RE=re.compile(r"[A-Za-z0-9_-]{32,128}\Z")
 
-def build_mvp(*, token: str|None=None, live_snapshot_path: str|None=None, trust_registry=None, qualification_path: Path|None=None):
+def build_mvp(*, token: str|None=None, live_snapshot_path: str|None=None, trust_registry=None, qualification_path: Path|None=None, observation_store=None):
     """Explicit local-only access token; no token means all data endpoints denied."""
     if token is not None and not TOKEN_RE.fullmatch(token):
         raise ValueError("HNA_MVP_TOKEN must contain 32–128 URL-safe characters")
@@ -51,7 +51,7 @@ def build_mvp(*, token: str|None=None, live_snapshot_path: str|None=None, trust_
     @app.get("/health")
     def health():
         return {"mode":"OFFLINE_MVP","operational":False,"auth_configured":token is not None,
-                "database_connected":False,"router_access":False}
+                "database_connected":observation_store is not None,"router_access":False}
 
     @app.get("/",include_in_schema=False)
     def index():
@@ -78,15 +78,40 @@ def build_mvp(*, token: str|None=None, live_snapshot_path: str|None=None, trust_
         tunnels=[t for t in payload["tunnels"] if t["headend"]==str(device_id) or t["tailend"]==str(device_id)]
         return {"mode":"SYNTHETIC","device":info,"outgoing_links":links,"tunnels":tunnels}
 
-    @app.get("/api/v1/live/state",dependencies=[Depends(authorize)])
-    def live_read_state():
+    def _latest_state():
+        if observation_store is not None:
+            return observation_store.latest_state()
         from .live_state import live_state
         return live_state(live_snapshot_path)
+
+    @app.get("/api/v1/live/state",dependencies=[Depends(authorize)])
+    def live_read_state():
+        return _latest_state()
+
+    @app.get("/api/v1/observations/latest",dependencies=[Depends(authorize)])
+    def observations_latest():
+        return _latest_state()
+
+    @app.get("/api/v1/observations/topology",dependencies=[Depends(authorize)])
+    def observations_topology():
+        st=_latest_state()
+        return {"mode":st["mode"],"source":st.get("source"),"collected_at":st.get("collected_at"),
+                "age_s":st.get("age_s"),"devices":st["devices"],"links":st["links"]}
+
+    @app.get("/api/v1/observations/links",dependencies=[Depends(authorize)])
+    def observations_links():
+        st=_latest_state()
+        return {"mode":st["mode"],"links":st["links"]}
+
+    @app.get("/api/v1/observations/tunnels",dependencies=[Depends(authorize)])
+    def observations_tunnels():
+        st=_latest_state()
+        return {"mode":st["mode"],"tunnels":st["tunnels"]}
 
     @app.get("/api/v1/live/devices/{device_id}",dependencies=[Depends(authorize)])
     def live_device(device_id:str):
         from .live_state import live_state
-        st=live_state(live_snapshot_path)
+        st=_latest_state()
         info=next((d for d in st["devices"] if d["id"]==device_id),None)
         if info is None: raise HTTPException(status_code=404,detail="Unknown live device")
         return {"mode":st["mode"],"device":info,

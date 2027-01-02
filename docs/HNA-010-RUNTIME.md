@@ -22,3 +22,12 @@ Baseline: PR #28 `e658c3e3d68acd43f91ca3d3ec56991fb0b748cc`.
   in this run — do not claim it. HNA-009 LIVE Playwright evidence stands
   on PR #28.
 - Tests: `tests/hna010/test_observation_contract.py` 8/8.
+
+## Core takeover (Luna, Codex credit out)
+- `backend/hna/persistence/live_observations.py`: PostgreSQL persistence of
+  validated observations (migration 01001 on 004d01), dedupe by digest,
+  latest LIVE/STALE recomputed at read time.
+- Authenticated read-only APIs: `/api/v1/observations/latest|topology|links|tunnels`;
+  `/api/v1/live/state` serves persisted latest when `HNA_DATABASE_URL` set,
+  else snapshot file; UNAVAILABLE when empty, SYNTHETIC fixture separate.
+- Frontend unchanged design/inspectors; renders persisted LIVE/STALE state.
