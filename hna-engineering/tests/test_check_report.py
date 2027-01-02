@@ -15,6 +15,7 @@ class ReportTests(unittest.TestCase):
 
     def complete(self):
         r = copy.deepcopy(self.r)
+        r["candidate_sha"] = "b"*40
         r["verdict"] = "PASS"
         for c in r["checks"]:
             c.update(status="PASS", command="test command", evidence="test log", exit_code=0)
@@ -71,6 +72,70 @@ class ReportTests(unittest.TestCase):
 
     def test_invalid_report(self):
         self.assertTrue(mod.validate([]))
+
+    # Nora findings: false PASS via flag flips / ignored checks must be rejected.
+    def test_pass_live_flag_false_rejected(self):
+        r = self.complete()
+        r["live_required"] = False
+        for c in r["checks"]:
+            c["mode"] = "fixture"
+        self.assertTrue(any("live_required=false" in e for e in mod.validate(r)))
+
+    def test_pass_independent_flag_false_rejected(self):
+        r = self.complete()
+        r["independent_required"] = False
+        r["independent_review"] = {"status":"NOT_RUN","reason":"not done"}
+        self.assertTrue(any("independent_required=false" in e for e in mod.validate(r)))
+
+    def test_pass_optional_fail_check_rejected(self):
+        r = self.complete()
+        r["checks"].append({"id":"OPT-1","required":False,"mode":"fixture","status":"FAIL",
+                            "command":"test command","exit_code":1,"evidence":"test log"})
+        self.assertTrue(any("required or not" in e for e in mod.validate(r)))
+
+    def test_pass_placeholder_sha_rejected(self):
+        r = self.complete()
+        r["candidate_sha"] = "0"*40
+        r["independent_review"]["candidate_sha"] = "0"*40
+        self.assertTrue(any("placeholder candidate_sha" in e for e in mod.validate(r)))
+
+    def test_pass_placeholder_evidence_rejected(self):
+        r = self.complete()
+        r["checks"][0]["evidence"] = "example log (not actual evidence)"
+        self.assertTrue(any("placeholder evidence" in e for e in mod.validate(r)))
+
+    def test_fail_exit_code_zero_inconsistent(self):
+        r = self.complete()
+        r["verdict"] = "FAIL"
+        r["checks"][0].update(status="FAIL", exit_code=0)
+        self.assertTrue(any("FAIL inconsistent with exit_code 0" in e for e in mod.validate(r)))
+
+    def test_fail_verdict_without_fail_rejected(self):
+        r = self.complete()
+        r["verdict"] = "FAIL"
+        self.assertTrue(any("FAIL verdict inconsistent" in e for e in mod.validate(r)))
+
+    # Nora finding: self-review must be rejected, including aliases/author fields.
+    def test_self_review_rejected(self):
+        r = self.complete()
+        r["independent_review"]["reviewer"] = "Luna"
+        self.assertTrue(any("self-review forbidden" in e for e in mod.validate(r)))
+
+    def test_self_review_alias_rejected(self):
+        r = self.complete()
+        r["independent_review"]["reviewer"] = "Muse-01"
+        self.assertTrue(any("self-review forbidden" in e for e in mod.validate(r)))
+
+    def test_self_review_author_field_rejected(self):
+        r = self.complete()
+        r["role"] = "Muse01"
+        r["author"] = "Nora"
+        self.assertTrue(any("self-review forbidden" in e for e in mod.validate(r)))
+
+    def test_self_review_rejected_even_when_not_pass(self):
+        r = copy.deepcopy(self.r)
+        r["independent_review"] = {"status":"BLOCKED","reason":"waiting","reviewer":"luna"}
+        self.assertTrue(any("self-review forbidden" in e for e in mod.validate(r)))
 
 if __name__ == "__main__":
     unittest.main()
