@@ -1,0 +1,86 @@
+{
+ "schema": "hna.trust/1",
+ "environment": "PNETLab R1-R10 lab only",
+ "devices": [
+  {
+   "id": "R1",
+   "mgmt_ip": "172.31.250.1",
+   "fingerprint": "SHA256:VstTZQMZNj72NSb2vY8bK9I4yMlDiNN4dPqPwyBbVhs",
+   "trust": "console_verified",
+   "verified_at": "2027-01-02T00:28:41.359500+00:00",
+   "method": "PNETLab console port 30001 (192.168.100.57), show crypto key mypubkey rsa, general-purpose 2048-bit key, DER->SSH SHA256 fingerprint matched TOFU-enrolled pinned key"
+  },
+  {
+   "id": "R2",
+   "mgmt_ip": "172.31.250.2",
+   "fingerprint": "SHA256:MmeDafJyaAISZGVfSC6ofV9EFDTur6RJb19Dj5+b0zA",
+   "trust": "console_verified",
+   "verified_at": "2027-01-02T00:28:41.359500+00:00",
+   "method": "PNETLab console port 30002 (192.168.100.57), show crypto key mypubkey rsa, general-purpose 2048-bit key, DER->SSH SHA256 fingerprint matched TOFU-enrolled pinned key"
+  },
+  {
+   "id": "R3",
+   "mgmt_ip": "172.31.250.3",
+   "fingerprint": "SHA256:wlo8zpcwNRAQule96YKfY4HAlOgKeNpX+rU9V6bKJJc",
+   "trust": "console_verified",
+   "verified_at": "2027-01-02T00:28:41.359500+00:00",
+   "method": "PNETLab console port 30003 (192.168.100.57), show crypto key mypubkey rsa, general-purpose 2048-bit key, DER->SSH SHA256 fingerprint matched TOFU-enrolled pinned key"
+  },
+  {
+   "id": "R4",
+   "mgmt_ip": "172.31.250.4",
+   "fingerprint": "SHA256:dp0Ta3RRv15AAoRKJtIwFyGAogUm3wvKGXCUgXtzzLg",
+   "trust": "console_verified",
+   "verified_at": "2027-01-02T00:28:41.359500+00:00",
+   "method": "PNETLab console port 30004 (192.168.100.57), show crypto key mypubkey rsa, general-purpose 2048-bit key, DER->SSH SHA256 fingerprint matched TOFU-enrolled pinned key"
+  },
+  {
+   "id": "R5",
+   "mgmt_ip": "172.31.250.5",
+   "fingerprint": "SHA256:h8gVW+36zb86e86ugiP0R8Kt5f625paez9iIgQRFRgo",
+   "trust": "console_verified",
+   "verified_at": "2027-01-02T00:28:41.359500+00:00",
+   "method": "PNETLab console port 30005 (192.168.100.57), show crypto key mypubkey rsa, general-purpose 2048-bit key, DER->SSH SHA256 fingerprint matched TOFU-enrolled pinned key"
+  },
+  {
+   "id": "R6",
+   "mgmt_ip": "172.31.250.6",
+   "fingerprint": "SHA256:X+kxHA7irX2wlEOxygYG8SinJ8d0Z17+ErNv9Dr94Zk",
+   "trust": "console_verified",
+   "verified_at": "2027-01-02T00:28:41.359500+00:00",
+   "method": "PNETLab console port 30006 (192.168.100.57), show crypto key mypubkey rsa, general-purpose 2048-bit key, DER->SSH SHA256 fingerprint matched TOFU-enrolled pinned key"
+  },
+  {
+   "id": "R7",
+   "mgmt_ip": "172.31.250.7",
+   "fingerprint": "SHA256:CpNJrUuy29mt/UwzsSmIRGk/K+zZvEbQIcnEiw79Q+w",
+   "trust": "console_verified",
+   "verified_at": "2027-01-02T00:28:41.359500+00:00",
+   "method": "PNETLab console port 30007 (192.168.100.57), show crypto key mypubkey rsa, general-purpose 2048-bit key, DER->SSH SHA256 fingerprint matched TOFU-enrolled pinned key"
+  },
+  {
+   "id": "R8",
+   "mgmt_ip": "172.31.250.8",
+   "fingerprint": "SHA256:1d9Q7NFH579Qfty8RtAyBBWiNi66x8plJJJz9M/imEg",
+   "trust": "console_verified",
+   "verified_at": "2027-01-02T00:28:41.359500+00:00",
+   "method": "PNETLab console port 30008 (192.168.100.57), show crypto key mypubkey rsa, general-purpose 2048-bit key, DER->SSH SHA256 fingerprint matched TOFU-enrolled pinned key"
+  },
+  {
+   "id": "R9",
+   "mgmt_ip": "172.31.250.9",
+   "fingerprint": "SHA256:zAXVHKgdAoatra8zhX6N3l6k893mXIssmeO2FRLNGtU",
+   "trust": "console_verified",
+   "verified_at": "2027-01-02T00:28:41.359500+00:00",
+   "method": "PNETLab console port 30009 (192.168.100.57), show crypto key mypubkey rsa, general-purpose 2048-bit key, DER->SSH SHA256 fingerprint matched TOFU-enrolled pinned key"
+  },
+  {
+   "id": "R10",
+   "mgmt_ip": "172.31.250.10",
+   "fingerprint": "SHA256:o+YVxvoVx4uRcoK8H+20T11u97NCz+jCZx03nj0Y8IY",
+   "trust": "console_verified",
+   "verified_at": "2027-01-02T00:28:41.359500+00:00",
+   "method": "PNETLab console port 30010 (192.168.100.57), show crypto key mypubkey rsa, general-purpose 2048-bit key, DER->SSH SHA256 fingerprint matched TOFU-enrolled pinned key"
+  }
+ ]
+}

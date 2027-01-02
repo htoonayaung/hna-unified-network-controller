@@ -1,0 +1,88 @@
+{
+ "verified_at": "2027-01-02T00:28:41.359500+00:00",
+ "method": "trusted PNETLab consoles 30001-30010 via VM106, read-only show crypto key mypubkey rsa; no key regeneration, no config change",
+ "results": [
+  {
+   "device": "R1",
+   "mgmt_ip": "172.31.250.1",
+   "console_port": 30001,
+   "console_fingerprint": "SHA256:VstTZQMZNj72NSb2vY8bK9I4yMlDiNN4dPqPwyBbVhs",
+   "tofu_enrolled_fingerprint": "SHA256:VstTZQMZNj72NSb2vY8bK9I4yMlDiNN4dPqPwyBbVhs",
+   "match": true
+  },
+  {
+   "device": "R2",
+   "mgmt_ip": "172.31.250.2",
+   "console_port": 30002,
+   "console_fingerprint": "SHA256:MmeDafJyaAISZGVfSC6ofV9EFDTur6RJb19Dj5+b0zA",
+   "tofu_enrolled_fingerprint": "SHA256:MmeDafJyaAISZGVfSC6ofV9EFDTur6RJb19Dj5+b0zA",
+   "match": true
+  },
+  {
+   "device": "R3",
+   "mgmt_ip": "172.31.250.3",
+   "console_port": 30003,
+   "console_fingerprint": "SHA256:wlo8zpcwNRAQule96YKfY4HAlOgKeNpX+rU9V6bKJJc",
+   "tofu_enrolled_fingerprint": "SHA256:wlo8zpcwNRAQule96YKfY4HAlOgKeNpX+rU9V6bKJJc",
+   "match": true
+  },
+  {
+   "device": "R4",
+   "mgmt_ip": "172.31.250.4",
+   "console_port": 30004,
+   "console_fingerprint": "SHA256:dp0Ta3RRv15AAoRKJtIwFyGAogUm3wvKGXCUgXtzzLg",
+   "tofu_enrolled_fingerprint": "SHA256:dp0Ta3RRv15AAoRKJtIwFyGAogUm3wvKGXCUgXtzzLg",
+   "match": true
+  },
+  {
+   "device": "R5",
+   "mgmt_ip": "172.31.250.5",
+   "console_port": 30005,
+   "console_fingerprint": "SHA256:h8gVW+36zb86e86ugiP0R8Kt5f625paez9iIgQRFRgo",
+   "tofu_enrolled_fingerprint": "SHA256:h8gVW+36zb86e86ugiP0R8Kt5f625paez9iIgQRFRgo",
+   "match": true
+  },
+  {
+   "device": "R6",
+   "mgmt_ip": "172.31.250.6",
+   "console_port": 30006,
+   "console_fingerprint": "SHA256:X+kxHA7irX2wlEOxygYG8SinJ8d0Z17+ErNv9Dr94Zk",
+   "tofu_enrolled_fingerprint": "SHA256:X+kxHA7irX2wlEOxygYG8SinJ8d0Z17+ErNv9Dr94Zk",
+   "match": true
+  },
+  {
+   "device": "R7",
+   "mgmt_ip": "172.31.250.7",
+   "console_port": 30007,
+   "console_fingerprint": "SHA256:CpNJrUuy29mt/UwzsSmIRGk/K+zZvEbQIcnEiw79Q+w",
+   "tofu_enrolled_fingerprint": "SHA256:CpNJrUuy29mt/UwzsSmIRGk/K+zZvEbQIcnEiw79Q+w",
+   "match": true
+  },
+  {
+   "device": "R8",
+   "mgmt_ip": "172.31.250.8",
+   "console_port": 30008,
+   "console_fingerprint": "SHA256:1d9Q7NFH579Qfty8RtAyBBWiNi66x8plJJJz9M/imEg",
+   "tofu_enrolled_fingerprint": "SHA256:1d9Q7NFH579Qfty8RtAyBBWiNi66x8plJJJz9M/imEg",
+   "match": true
+  },
+  {
+   "device": "R9",
+   "mgmt_ip": "172.31.250.9",
+   "console_port": 30009,
+   "console_fingerprint": "SHA256:zAXVHKgdAoatra8zhX6N3l6k893mXIssmeO2FRLNGtU",
+   "tofu_enrolled_fingerprint": "SHA256:zAXVHKgdAoatra8zhX6N3l6k893mXIssmeO2FRLNGtU",
+   "match": true
+  },
+  {
+   "device": "R10",
+   "mgmt_ip": "172.31.250.10",
+   "console_port": 30010,
+   "console_fingerprint": "SHA256:o+YVxvoVx4uRcoK8H+20T11u97NCz+jCZx03nj0Y8IY",
+   "tofu_enrolled_fingerprint": "SHA256:o+YVxvoVx4uRcoK8H+20T11u97NCz+jCZx03nj0Y8IY",
+   "match": true
+  }
+ ],
+ "matched": 10,
+ "total": 10
+}
