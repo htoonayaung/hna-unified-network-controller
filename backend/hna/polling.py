@@ -1,4 +1,4 @@
-"""HNA-007C2 secure continuous read-only lab discovery polling.
+"""HNA-007C3 secure continuous read-only lab discovery polling.
 
 Stdlib only. Read-only show-command allowlist, bounded concurrency/timeouts,
 no overlapping cycles, per-device exponential backoff, per-device/per-section
@@ -320,7 +320,18 @@ def write_snapshot_atomic(path, data):
 # ---------------- poller ----------------
 class Poller:
     def __init__(self, devices, transport_factory, interval=60, max_concurrent=3,
-                 stale_after=180, db_path=None, backoff_base=60, backoff_max=900):
+                 stale_after=180, db_path=None, backoff_base=60, backoff_max=900,
+                 retention_cycles=1440, max_payload_bytes=5_000_000,
+                 trust_registry=None):
+        # bounded storage: keep newest retention_cycles cycles (default
+        # 1440 = 24h at 60s); payloads are stored whole or rejected loudly,
+        # never silently truncated. trust_registry (hna.trust/1 dict) makes
+        # snapshot health fail-closed on non-console-verified devices.
+        if retention_cycles < 1:
+            raise ValueError("retention_cycles must be >= 1")
+        self.retention_cycles = retention_cycles
+        self.max_payload_bytes = max_payload_bytes
+        self.trust_registry = trust_registry
         for d in devices:
             validate_mgmt_ip(d["mgmt_ip"])
         self.devices = devices  # [{id, mgmt_ip}]
@@ -336,8 +347,9 @@ class Poller:
         self.db_path = db_path
         if db_path:
             self._db = sqlite3.connect(db_path, check_same_thread=False)
+            self._db.execute("PRAGMA auto_vacuum=INCREMENTAL")
             self._db.execute("CREATE TABLE IF NOT EXISTS observations "
-                             "(ts TEXT, device TEXT, section TEXT, status TEXT, payload TEXT)")
+                             "(ts TEXT, device TEXT, section TEXT, status TEXT, payload TEXT, payload_bytes INT, payload_sha256 TEXT)")
             self._db.execute("CREATE TABLE IF NOT EXISTS cycles "
                              "(ts TEXT, duration_s REAL, ok INT, failed INT, cpu_s REAL, rss_mb REAL, db_bytes INT)")
             self._db.execute("CREATE TABLE IF NOT EXISTS snapshots "
@@ -424,7 +436,7 @@ class Poller:
                       "failed": failed, "skipped_backoff": skipped,
                       "cpu_s": round(resource.getrusage(resource.RUSAGE_SELF).ru_utime - cpu0, 3),
                       "rss_mb": round(rss_mb, 1), "db_bytes": db_bytes}
-            self.metrics.append(metric)
+            self.metrics = (self.metrics + [metric])[-self.retention_cycles:]
             if self._db:
                 snap = self.snapshot()
                 payload = json.dumps(snap)
@@ -432,21 +444,43 @@ class Poller:
                     self._db.execute("BEGIN IMMEDIATE")
                     for did, result in results_all.items():
                         for section, sec in result.items():
-                            self._db.execute("INSERT INTO observations VALUES (?,?,?,?,?)",
-                                             (sec["collected_at"], did, section, sec["status"],
-                                              json.dumps(sec["data"])[:200000]))
+                            payload = json.dumps(sec["data"])
+                            nbytes = len(payload.encode())
+                            if nbytes > self.max_payload_bytes:
+                                raise ValueError(
+                                    f"payload too large ({nbytes} > "
+                                    f"{self.max_payload_bytes} bytes) for {did}/{section}; "
+                                    "refusing to truncate")
+                            self._db.execute(
+                                "INSERT INTO observations VALUES (?,?,?,?,?,?,?)",
+                                (sec["collected_at"], did, section, sec["status"],
+                                 payload, nbytes,
+                                 hashlib.sha256(payload.encode()).hexdigest()))
                     self._db.execute("INSERT INTO cycles VALUES (?,?,?,?,?,?,?)",
                                      (metric["ts"], metric["duration_s"], ok, failed,
                                       metric["cpu_s"], metric["rss_mb"], db_bytes))
                     self._db.execute("INSERT INTO snapshots VALUES (?,?,?,?)",
                                      (metric["ts"], hashlib.sha256(payload.encode()).hexdigest(),
                                       1 if snap["healthy"] else 0, payload))
+                    self._prune_locked()
                     self._db.commit()
                 except BaseException:
                     self._db.rollback(); raise
             return metric
         finally:
             self._lock.release()
+
+    def _prune_locked(self):
+        # bounded retention inside the cycle transaction: keep newest
+        # retention_cycles snapshot timestamps across all tables
+        rows = self._db.execute(
+            "SELECT ts FROM snapshots ORDER BY ts DESC LIMIT 1 OFFSET ?",
+            (self.retention_cycles,)).fetchall()
+        if not rows:
+            return
+        cutoff = rows[0][0]
+        for table in ("observations", "cycles", "snapshots"):
+            self._db.execute(f"DELETE FROM {table} WHERE ts <= ?", (cutoff,))
 
     def freshness(self, at=None):
         at = at or time.time()
@@ -465,7 +499,15 @@ class Poller:
 
     def snapshot(self):
         fresh = self.freshness()
-        healthy = bool(self.devices) and all(
+        trust = None
+        if self.trust_registry is not None:
+            from .trust_gate import trust_status
+            trust = trust_status(self.trust_registry,
+                                 {d["id"] for d in self.devices})
+        trust_ok = trust is None or (
+            len(trust) == len(self.devices)
+            and all(v["verified"] for v in trust.values()))
+        healthy = trust_ok and bool(self.devices) and all(
             len(self.state.get(d["id"], {})) == len(SECTIONS) and
             all(sec["status"] == "ok" and not fresh[d["id"]][name]["stale"]
                 for name, sec in self.state[d["id"]].items())
@@ -481,6 +523,8 @@ class Poller:
         return {"schema": "1.1", "provenance": "live", "collected_at": now_iso(),
                 "healthy": healthy, "health": "healthy" if healthy else "degraded",
                 "stale_after_s": self.stale_after, "ted_summary": ted,
+                "trust": trust, "trust_gate": ("console_verified" if trust_ok
+                                               else "closed"),
                 "devices": [{"id": d["id"], "mgmt_ip": d["mgmt_ip"],
                              "sections": self.state.get(d["id"], {})} for d in self.devices],
                 "freshness": fresh, "metrics": self.metrics[-5:]}

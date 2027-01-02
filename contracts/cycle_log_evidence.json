@@ -1,0 +1,60 @@
+{
+ "note": "sanitized; no credentials, no raw router output",
+ "hna007c2_burn_in": {
+  "environment": "VM106 hnacontroller -> PNETLab R1-R10 172.31.250.1-10",
+  "command": "python3 -m hna.poll_runner --minutes 30 --interval 60 --known-hosts ~/.hna/known_hosts_lab --out /tmp/hna007c2-burnin",
+  "scheduling": "60s start-to-start, no overlap",
+  "cycles": 30,
+  "ok_per_cycle": 10,
+  "failed_per_cycle": 0,
+  "overruns": 0,
+  "cycle_duration_s": {
+   "min": 19.43,
+   "max": 20.56
+  },
+  "cpu_s_per_cycle": {
+   "min": 0.187,
+   "max": 0.22
+  },
+  "rss_mb": {
+   "start": 25.3,
+   "end": 30.4
+  },
+  "db_bytes_end": 21053440,
+  "observations": {
+   "ok": 1800
+  },
+  "snapshots": {
+   "total": 30,
+   "healthy": 30
+  },
+  "healthy": true,
+  "ted_summary": {
+   "source_device": "R1",
+   "node_count": 10,
+   "directed_link_count": 36,
+   "physical_link_count": 18
+  },
+  "tunnel_reconciliation": {
+   "observed_count": 6,
+   "design_intent_count": 5,
+   "missing": [],
+   "extra": [
+    "HNA-TE-R10-TO-R8"
+   ]
+  },
+  "tests": {
+   "command": "python3 -m unittest discover -s tests/hna007c2 -v",
+   "result": "22/22 OK"
+  }
+ },
+ "hna007c3_live_run": {
+  "status": "started on VM106 with --trust-registry, log not retrieved: VM106 unreachable (connection closed) during run, likely power cut",
+  "command": "python3 -m hna.poll_runner --minutes 2.2 --interval 60 --known-hosts ~/.hna/known_hosts_lab --trust-registry ~/hna-007c3/contracts/trust_registry.json --out /tmp/hna007c3-run"
+ },
+ "tests": {
+  "hna007c3": "9/9 OK",
+  "hna007c2_regression": "22/22 OK",
+  "command": "PYTHONPATH=backend python3 -m unittest discover -s tests/hna007c3 -v"
+ }
+}
