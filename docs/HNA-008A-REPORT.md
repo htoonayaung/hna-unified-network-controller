@@ -17,8 +17,16 @@ Base: PR #22 `0296aa46`, gate fixes `d422d143`.
   393216→761856→1130496; VM106 disk 19G, 8.6G used, 9.1G avail (49%).
 - Provenance source=live each cycle; qualify_run PASS, best=3.
 - CSPF: existing adapter/engine reuse prepared only, no activation.
-- Browser smoke still pending (Docker stack not running on VM106);
-  Nora independent QA pending. No merge/config/production.
+- Browser smoke PASS (HTTP/UI, 2027-01-02 05:15Z): existing
+  hna-mvp-smoke stack started on VM106 (preserved, compose up -d),
+  gateway/api/worker/db all healthy. Health 200 OFFLINE_MVP
+  auth_configured, index/css/js 200 (topology UI), unauth state 401,
+  auth state 200 SYNTHETIC devices=10 links=36 tunnels=5. Evidence
+  `contracts/browser_smoke_2027-01-02.json`. Host 8080 not published
+  (internal network, known issue) — verified via gateway container IP
+  from VM106 only, no external exposure. Screenshot
+  BLOCKED_NO_BROWSER_BINARY. Nora independent QA pending.
+  No merge/config/production/live CSPF.
 
 ## Live attempt 2027-01-02 (owner confirmed Lab back 11:08 Yangon)
 **Verdict: BLOCKED_LAB_NODES_NOT_STARTED** — evidence
@@ -62,6 +70,7 @@ Base: PR #22 `0296aa46`, gate fixes `d422d143`.
 ## Blocked / pending owner
 1. 3 live polling cycles — PASS (rerun above).
 2. Live retention/disk — recorded above.
-3. Browser runtime smoke — pending (Docker stack not running on VM106).
+3. Browser runtime smoke — PASS HTTP/UI (above); screenshot blocked
+   no browser binary.
 4. Nora independent QA pending. No merge, no live CSPF activation,
    no router config, no production/NOC access.
