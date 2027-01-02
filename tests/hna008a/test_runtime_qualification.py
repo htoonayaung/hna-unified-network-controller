@@ -31,7 +31,7 @@ def cycle(minute=0, **over):
     now = NOW + timedelta(minutes=minute)
     c = {"observed_at": now, "sources": sources(now),
          "provenance": {"source": "fixture"},
-         "tunnels": list(DESIGN_INTENTS),
+         "tunnels": [{"name": n, "state": "up/up"} for n in DESIGN_INTENTS],
          "retention": {"cycles_stored": 3, "retention_limit": 1440,
                        "db_bytes": 1024}}
     c.update(over)
@@ -64,7 +64,7 @@ class Qualification(unittest.TestCase):
                         design_intents=DESIGN_INTENTS,
                         live_runtime_available=True)
         self.assertEqual(r["verdict"], "FAIL")  # streak broken, only 2 left
-        r = qualify_run([cycle(i, tunnels=DESIGN_INTENTS[:-1])
+        r = qualify_run([cycle(i, tunnels=[{"name": n, "state": "up/up"} for n in DESIGN_INTENTS[:-1]])
                          for i in range(3)], registry(),
                         design_intents=DESIGN_INTENTS,
                         live_runtime_available=True)

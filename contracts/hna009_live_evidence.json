@@ -1,0 +1,11 @@
+{"schema":"hna.009.live_evidence/1","provenance":"live","environment":"VM106 + PNETLab R1-R10 read-only 60s polling",
+"cycles":[{"ts":"2027-01-02T06:56:12Z","ok":10,"failed":0,"duration_s":19.35},
+{"ts":"2027-01-02T06:57:13Z","ok":10,"failed":0,"duration_s":20.62},
+{"ts":"2027-01-02T06:58:13Z","ok":10,"failed":0,"duration_s":20.0}],
+"ted":{"nodes":10,"directed":36,"physical":18},
+"tunnels":{"observed":6,"intents":6,"missing":[],"extra":[],"state":"up/up"},
+"browser":{"tool":"Playwright chromium headless shell","mode":"LIVE",
+"router_click":"R1 inspector POLLED","link":"R1->R6 cost100 up/verified",
+"cspf_preview":{"primary":"R1-R2-R3-R4-R10 metric40","backup":"metric230","activation":"disabled"}},
+"tests":{"hna009":"7/7","hna008a":"7/7","hna007c2":"22/22","skill_pack":"42/42",
+"pre_existing_fail":"tests/hna007a2 test_cycle_ok_and_freshness"}}

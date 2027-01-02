@@ -8,11 +8,11 @@
 </header>
 <main>
 <section id="signin" class="signin">
- <div class="sign-inner"><span class="eyebrow">LOCAL ACCESS</span><h1>Controller access</h1><p>Enter the offline access token configured by your administrator. All network data is synthetic.</p>
+ <div class="sign-inner"><span class="eyebrow">LOCAL ACCESS</span><h1>Controller access</h1><p>Enter the offline access token configured by your administrator. Live, stale and synthetic data are labelled separately.</p>
  <form id="login-form"><label for="token">Access token</label><input id="token" type="password" autocomplete="off" required placeholder="Local access token"><button class="primary" type="submit">Open controller</button></form><p role="alert" id="login-error" class="error"></p></div>
 </section>
 <div id="workspace" hidden>
- <div class="heading"><div><span class="eyebrow">NETWORK / MPLS TRAFFIC ENGINEERING</span><h1>Network overview</h1></div><button id="refresh">Refresh fixture</button></div>
+ <div class="heading"><div><span class="eyebrow">NETWORK / MPLS TRAFFIC ENGINEERING</span><h1>Network overview</h1></div><button id="refresh">Refresh</button></div>
  <div class="notice"><span class="dot amber"></span><span>Simulation only · No router polling, traffic measurement or configuration changes.</span></div>
  <div class="metrics">
   <div><span>Routers</span><strong id="m-routers">—</strong></div>
@@ -26,7 +26,7 @@
    <div class="section-head"><div><span class="eyebrow">TOPOLOGY</span><h2>R1–R10 backbone</h2></div><span id="fixture-rev" class="sub"></span></div>
    <svg id="topology" role="group" aria-label="Interactive R1 to R10 synthetic network topology" viewBox="0 0 940 450"></svg>
    <div class="legend"><span><i class="line-key"></i>Eligible</span><span><i class="line-key impaired"></i>Unavailable / uncertain</span><span><i class="line-key green"></i>Primary preview</span><span><i class="line-key blue"></i>Backup preview</span></div>
-   <div class="graph-foot"><span id="link-info">Select a router or link to inspect.</span><span>All capacities synthetic</span></div>
+   <div class="graph-foot"><span id="link-info">Select a router or link to inspect.</span><span>Mode-labelled capacities</span></div>
    <div id="device-detail" class="detail" aria-live="polite"><span class="eyebrow">DEVICE INSPECTOR</span><p>Select a router to inspect outgoing links and configured tunnel intent.</p></div>
   </section>
   <aside class="planner-area">

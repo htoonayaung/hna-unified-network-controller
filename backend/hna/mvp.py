@@ -10,12 +10,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from .domain import DomainError, Request, utcnow
 from .planner import compute
+from .qualification_read_model import qualification_observation
 from .mvp_fixture import devices, snapshot, state, REVISION
 
 WEB=Path(__file__).with_name("mvp_web")
 TOKEN_RE=re.compile(r"[A-Za-z0-9_-]{32,128}\Z")
 
-def build_mvp(*, token: str|None=None):
+def build_mvp(*, token: str|None=None, live_snapshot_path: str|None=None, trust_registry=None, qualification_path: Path|None=None):
     """Explicit local-only access token; no token means all data endpoints denied."""
     if token is not None and not TOKEN_RE.fullmatch(token):
         raise ValueError("HNA_MVP_TOKEN must contain 32–128 URL-safe characters")
@@ -77,6 +78,32 @@ def build_mvp(*, token: str|None=None):
         tunnels=[t for t in payload["tunnels"] if t["headend"]==str(device_id) or t["tailend"]==str(device_id)]
         return {"mode":"SYNTHETIC","device":info,"outgoing_links":links,"tunnels":tunnels}
 
+    @app.get("/api/v1/live/state",dependencies=[Depends(authorize)])
+    def live_read_state():
+        from .live_state import live_state
+        return live_state(live_snapshot_path)
+
+    @app.get("/api/v1/live/devices/{device_id}",dependencies=[Depends(authorize)])
+    def live_device(device_id:str):
+        from .live_state import live_state
+        st=live_state(live_snapshot_path)
+        info=next((d for d in st["devices"] if d["id"]==device_id),None)
+        if info is None: raise HTTPException(status_code=404,detail="Unknown live device")
+        return {"mode":st["mode"],"device":info,
+                "outgoing_links":[e for e in st["links"] if e["src"]==device_id],
+                "tunnels":[t for t in st["tunnels"] if t["headend"]==device_id]}
+
+    @app.post("/api/v1/live/preview",dependencies=[Depends(authorize)])
+    def live_preview(body:dict):
+        from .live_state import live_cspf_preview
+        return live_cspf_preview(live_snapshot_path, trust_registry,
+            src=str(body.get("src","")), dst=str(body.get("dst","")),
+            bandwidth_bps=int(body.get("bandwidth_bps",0)))
+
+    @app.get("/api/v1/qualification/observations", dependencies=[Depends(authorize)])
+    def read_qualification():
+        return qualification_observation(qualification_path)
+
     @app.post("/api/v1/mvp/preview",dependencies=[Depends(authorize)])
     def preview(body:Request):
         now=utcnow()
@@ -87,4 +114,12 @@ def build_mvp(*, token: str|None=None):
     return app
 
 def from_environment():
-    return build_mvp(token=os.environ.get("HNA_MVP_TOKEN") or None)
+    registry=None
+    reg_path=os.environ.get("HNA_TRUST_REGISTRY")
+    if reg_path:
+        from .trust_gate import load_registry
+        registry=load_registry(reg_path)
+    return build_mvp(token=os.environ.get("HNA_MVP_TOKEN") or None,
+        live_snapshot_path=os.environ.get("HNA_LIVE_SNAPSHOT") or None,
+        trust_registry=registry,
+        qualification_path=Path(os.environ["HNA_QUALIFICATION_EVIDENCE"]) if os.environ.get("HNA_QUALIFICATION_EVIDENCE") else None)
